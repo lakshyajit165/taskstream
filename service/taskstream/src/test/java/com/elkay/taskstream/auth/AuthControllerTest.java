@@ -1,4 +1,4 @@
-package com.elkay.taskstream;
+package com.elkay.taskstream.auth;
 
 import com.elkay.taskstream.auth.payload.LoginRequest;
 import com.elkay.taskstream.auth.payload.SignupRequest;
