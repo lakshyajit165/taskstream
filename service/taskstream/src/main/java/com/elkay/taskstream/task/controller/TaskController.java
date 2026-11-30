@@ -6,6 +6,7 @@ import com.elkay.taskstream.task.payload.PaginatedTaskResponse;
 import com.elkay.taskstream.task.payload.TaskDetailsResponse;
 import com.elkay.taskstream.task.payload.TaskRequest;
 import com.elkay.taskstream.task.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class TaskController {
     }
 
     @PostMapping("/create")
-    public ResponseEntity<GenericResponse<Task>> createTask(@RequestBody TaskRequest taskRequest) {
+    public ResponseEntity<GenericResponse<Task>> createTask(@Valid @RequestBody TaskRequest taskRequest) {
         Task task = taskService.createTask(taskRequest);
         return ResponseEntity.ok(new GenericResponse<>("Task created successfully", false, task));
     }
@@ -52,7 +53,7 @@ public class TaskController {
     @PutMapping("/{id}")
     public ResponseEntity<GenericResponse<Task>> updateTask(
             @PathVariable Long id,
-            @RequestBody TaskRequest request
+            @Valid @RequestBody TaskRequest request
     ) {
         Task task = taskService.updateTask(id, request);
         return ResponseEntity.ok(new GenericResponse<>("Task updated successfully", false, task));

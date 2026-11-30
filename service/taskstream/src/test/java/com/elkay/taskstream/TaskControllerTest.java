@@ -14,6 +14,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -151,6 +153,18 @@ public class TaskControllerTest {
                 .andExpect(jsonPath("$.data.id").exists());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"title", "description", "dueDate", "state", "priority", "type", "projectId", "assignedTo"})
+    void createTask_Failure_InvalidRequest(String invalidField) throws Exception {
+        TaskRequest request = createInvalidTaskRequest(invalidField);
+
+        mockMvc.perform(post("/api/v1/tasks/create")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
     @Test
     void createTask_Failure_Invalid_JWT() throws Exception {
         TaskRequest request = createTaskRequest(projectId, 1L, "New Task", "Desc", TaskState.NEW, TaskPriority.HIGH, TaskType.FEATURE);
@@ -223,6 +237,18 @@ public class TaskControllerTest {
                 .andExpect(jsonPath("$.data.title").value("New Task updated"))
                 .andExpect(jsonPath("$.data.description").value("Desc updated"));
 
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"title", "description", "dueDate", "state", "priority", "type", "projectId", "assignedTo"})
+    void updateTask_Failure_InvalidRequest(String invalidField) throws Exception {
+        TaskRequest request = createInvalidTaskRequest(invalidField);
+
+        mockMvc.perform(put("/api/v1/tasks/99999")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -395,6 +421,23 @@ public class TaskControllerTest {
         request.setProjectId(projectId);
         request.setAssignedTo(assignedTo);
         request.setTargetVersion("v1.0");
+        return request;
+    }
+
+    private TaskRequest createInvalidTaskRequest(String invalidField) {
+        TaskRequest request = createTaskRequest(projectId, 1L, "Task title", "Task description",
+                TaskState.NEW, TaskPriority.HIGH, TaskType.FEATURE);
+        switch (invalidField) {
+            case "title" -> request.setTitle(" ");
+            case "description" -> request.setDescription(" ");
+            case "dueDate" -> request.setDueDate(null);
+            case "state" -> request.setState(null);
+            case "priority" -> request.setPriority(null);
+            case "type" -> request.setType(null);
+            case "projectId" -> request.setProjectId(null);
+            case "assignedTo" -> request.setAssignedTo(null);
+            default -> throw new IllegalArgumentException("Unsupported invalid task field: " + invalidField);
+        }
         return request;
     }
 
