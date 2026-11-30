@@ -253,6 +253,29 @@ public class TaskControllerTest {
     }
 
     @Test
+    void updateTask_Failure_AssigneeNotFound() throws Exception {
+        TaskRequest request = createTaskRequest(projectId, 1L, "New Task", "Desc", TaskState.NEW, TaskPriority.HIGH, TaskType.FEATURE);
+
+        String createTaskResponse = mockMvc.perform(post("/api/v1/tasks/create")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        Long taskId = objectMapper.readTree(createTaskResponse).path("data").path("id").asLong();
+        request.setAssignedTo(99999L);
+
+        mockMvc.perform(put("/api/v1/tasks/" + taskId)
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("User to be assigned not found"))
+                .andExpect(jsonPath("$.error").value(Boolean.TRUE));
+    }
+
+    @Test
     void updateTask_Failure_InValid_JWT() throws Exception {
         TaskRequest request = createTaskRequest(projectId, 1L, "New Task", "Desc", TaskState.NEW, TaskPriority.HIGH, TaskType.FEATURE);
 
