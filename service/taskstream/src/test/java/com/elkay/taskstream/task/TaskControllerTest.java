@@ -1,10 +1,7 @@
-package com.elkay.taskstream;
+package com.elkay.taskstream.task;
 
-import com.elkay.taskstream.auth.payload.LoginRequest;
-import com.elkay.taskstream.auth.payload.SignupRequest;
 import com.elkay.taskstream.auth.repository.UserRepository;
 import com.elkay.taskstream.config.AdminConfig;
-import com.elkay.taskstream.project.payload.ProjectRequest;
 import com.elkay.taskstream.project.repository.ProjectRepository;
 import com.elkay.taskstream.task.model.TaskPriority;
 import com.elkay.taskstream.task.model.TaskState;
@@ -14,6 +11,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -31,6 +30,10 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Set;
 
+import static com.elkay.taskstream.utils.AuthTestUtils.getJwtToken;
+import static com.elkay.taskstream.utils.ProjectTestUtils.createProjectAndGetId;
+import static com.elkay.taskstream.utils.TaskTestUtils.createInvalidTaskRequest;
+import static com.elkay.taskstream.utils.TaskTestUtils.createTaskRequest;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -122,9 +125,9 @@ public class TaskControllerTest {
             );
             // These static fields are now guaranteed to be populated
             // before createTask_Success(), etc., run.
-            jwtTokenAdmin = getJwtToken(ADMIN_EMAIL);
-            jwtTokenUser = getJwtToken(USER_EMAIL);
-            projectId = createProjectAndGetId();
+            jwtTokenAdmin = getJwtToken(mockMvc, objectMapper, ADMIN_EMAIL);
+            jwtTokenUser = getJwtToken(mockMvc, objectMapper, USER_EMAIL);
+            projectId = createProjectAndGetId(mockMvc, objectMapper, jwtTokenAdmin);
         } catch (Exception e) {
             // CRITICAL: Throw a RuntimeException to fail the entire test class
             // if setup fails, preventing NullPointerExceptions later.
@@ -149,6 +152,18 @@ public class TaskControllerTest {
                 .andExpect(jsonPath("$.message").value("Task created successfully"))
                 .andExpect(jsonPath("$.error").value(Boolean.FALSE))
                 .andExpect(jsonPath("$.data.id").exists());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"title", "description", "dueDate", "state", "priority", "type", "projectId", "assignedTo"})
+    void createTask_Failure_InvalidRequest(String invalidField) throws Exception {
+        TaskRequest request = createInvalidTaskRequest(projectId, invalidField);
+
+        mockMvc.perform(post("/api/v1/tasks/create")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -223,6 +238,18 @@ public class TaskControllerTest {
                 .andExpect(jsonPath("$.data.title").value("New Task updated"))
                 .andExpect(jsonPath("$.data.description").value("Desc updated"));
 
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"title", "description", "dueDate", "state", "priority", "type", "projectId", "assignedTo"})
+    void updateTask_Failure_InvalidRequest(String invalidField) throws Exception {
+        TaskRequest request = createInvalidTaskRequest(projectId, invalidField);
+
+        mockMvc.perform(put("/api/v1/tasks/99999")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -361,65 +388,5 @@ public class TaskControllerTest {
                 .andExpect(jsonPath("$.error").value(Boolean.TRUE))
                 .andExpect(jsonPath("$.message").value("Task not found"));
     }
-
-    private String getJwtToken(String email) throws Exception {
-        // Signup admin user
-        SignupRequest signupRequest = new SignupRequest("John Doe", email, "password123");
-        mockMvc.perform(post("/api/v1/auth/signup")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(signupRequest)))
-                .andExpect(status().isOk());
-
-        // Login to get JWT token for admin user
-        LoginRequest loginRequest = new LoginRequest(email, "password123");
-        String response = mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-        String jwtToken = objectMapper.readTree(response).path("data").path("token").asText();
-        return jwtToken;
-    }
-
-    private Long createProjectAndGetId() throws Exception {
-        ProjectRequest createRequest = new ProjectRequest();
-        createRequest.setTitle("Get Project by id");
-        createRequest.setDescription("Project description");
-        createRequest.setDueDate(LocalDateTime.now().plusDays(7).withHour(0).withMinute(0).withSecond(0).withNano(0).atZone(ZoneId.systemDefault())
-                .toInstant());
-        createRequest.setTags(Set.of("tag1"));
-
-        // create project
-        String createResponse = mockMvc.perform(post("/api/v1/projects/create")
-                        .header("Authorization", "Bearer " + jwtTokenAdmin)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(createRequest)))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-        return objectMapper.readTree(createResponse).path("data").path("id").asLong();
-
-    }
-
-    /**
-     * Creates a TaskRequest object.
-     */
-    private TaskRequest createTaskRequest(Long projectId, Long assignedTo, String title, String description,
-                                          TaskState state, TaskPriority priority, TaskType type) {
-        TaskRequest request = new TaskRequest();
-        request.setTitle(title);
-        request.setDescription(description);
-        request.setDueDate(LocalDateTime.now().plusDays(3).withHour(0).withMinute(0).withSecond(0).withNano(0)
-                .atZone(ZoneId.systemDefault()).toInstant());
-        request.setState(state);
-        request.setPriority(priority);
-        request.setType(type);
-        request.setProjectId(projectId);
-        request.setAssignedTo(assignedTo);
-        request.setTargetVersion("v1.0");
-        return request;
-    }
-
 
 }
