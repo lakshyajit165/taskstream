@@ -1,7 +1,5 @@
-package com.elkay.taskstream;
+package com.elkay.taskstream.project;
 
-import com.elkay.taskstream.auth.payload.LoginRequest;
-import com.elkay.taskstream.auth.payload.SignupRequest;
 import com.elkay.taskstream.auth.repository.UserRepository;
 import com.elkay.taskstream.config.AdminConfig;
 import com.elkay.taskstream.project.payload.ProjectRequest;
@@ -32,6 +30,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
 
+import static com.elkay.taskstream.utils.AuthTestUtils.getJwtToken;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -117,8 +116,8 @@ public class ProjectControllerTest {
             AdminConfig.setAdminEmails(
                     List.of(ADMIN_EMAIL)
             );
-            jwtTokenAdmin = getJwtToken(ADMIN_EMAIL);
-            jwtTokenUser = getJwtToken(USER_EMAIL);
+            jwtTokenAdmin = getJwtToken(mockMvc, objectMapper, ADMIN_EMAIL);
+            jwtTokenUser = getJwtToken(mockMvc, objectMapper, USER_EMAIL);
         } catch (Exception e) {
             System.out.println("Error setting up users");
         }
@@ -454,23 +453,4 @@ public class ProjectControllerTest {
                 .andExpect(jsonPath("$.error").value(Boolean.TRUE));
     }
 
-    private String getJwtToken(String email) throws Exception {
-        // Signup admin user
-        SignupRequest signupRequest = new SignupRequest("John Doe", email, "password123");
-        mockMvc.perform(post("/api/v1/auth/signup")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(signupRequest)))
-                .andExpect(status().isOk());
-
-        // Login to get JWT token for admin user
-        LoginRequest loginRequest = new LoginRequest(email, "password123");
-        String response = mockMvc.perform(post("/api/v1/auth/login")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(loginRequest)))
-                .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
-
-        String jwtToken = objectMapper.readTree(response).path("data").path("token").asText();
-        return jwtToken;
-    }
 }
