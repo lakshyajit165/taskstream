@@ -36,6 +36,7 @@ import static com.elkay.taskstream.utils.TaskTestUtils.createInvalidTaskRequest;
 import static com.elkay.taskstream.utils.TaskTestUtils.createTaskRequest;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -138,6 +139,13 @@ public class TaskControllerTest {
     @Test
     void testPostgresContainerRunning() {
         assertThat(postgresqlContainer.isRunning()).isTrue();
+    }
+
+    @Test
+    void protectedResponsesIncludeFrameOptionsDeny() throws Exception {
+        mockMvc.perform(get("/api/v1/tasks/1"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(header().string("X-Frame-Options", "DENY"));
     }
 
     @Test
