@@ -23,12 +23,6 @@ spring:
       hibernate:
         format_sql: true
 
-  # The H2 console is for local development and stays disabled in production.
-  h2:
-    console:
-      enabled: false
-      path: /h2-console
-
   flyway:
     enabled: true
     baseline-on-migrate: true
