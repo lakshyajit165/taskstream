@@ -172,19 +172,26 @@ const ForgotPassword = () => {
 						</Typography>
 
 						<form onSubmit={submitEmail} noValidate>
-							<TextField
-								fullWidth
-								label="Email"
-								name="email"
-								margin="normal"
-								type="email"
-								value={initiateForgotPasswordPayload.email}
-								onChange={handleEmailChange}
-								error={!!errors.email}
-							/>
-							<Collapse in={!!errors.email} timeout={300}>
-								<FormHelperText error>{errors.email}</FormHelperText>
-							</Collapse>
+							<Box sx={{ position: "relative", mt: 2, mb: 3 }}>
+								<TextField
+									fullWidth
+									label="Email"
+									name="email"
+									type="email"
+									value={initiateForgotPasswordPayload.email}
+									onChange={handleEmailChange}
+									error={!!errors.email}
+								/>
+								<Collapse
+									in={!!errors.email}
+									timeout={300}
+									sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}
+								>
+									<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}>
+										{errors.email}
+									</FormHelperText>
+								</Collapse>
+							</Box>
 							<Button disabled={loading} type="submit" fullWidth variant="contained" sx={{ mt: 2 }}>
 								{loading ? "Sending..." : "Send Verification Code"}
 							</Button>
@@ -200,69 +207,83 @@ const ForgotPassword = () => {
 							<Typography variant="body2" sx={{ mb: 1, mt: 2, color: "text.secondary" }}>
 								Verification Code
 							</Typography>
-							<Box
-								sx={{
-									display: "flex",
-									gap: { xs: 0.5, sm: 1 },
-									mb: 1,
-								}}
-							>
-								{verificationCode.map((digit, index) => (
-									<TextField
-										key={index}
-										inputRef={(el) => (inputRefs.current[index] = el)}
-										value={digit}
-										onChange={(e) => handleCodeChange(index, e.target.value)}
-										onKeyDown={(e) => handleKeyDown(index, e)}
-										onPaste={handlePaste}
-										error={!!errors.verificationCode}
-										slotProps={{
-											input: {
-												inputProps: {
-													maxLength: 1,
+							<Box sx={{ position: "relative", mb: { xs: 5, sm: 4 } }}>
+								<Box
+									sx={{
+										display: "flex",
+										gap: { xs: 0.5, sm: 1 },
+									}}
+								>
+									{verificationCode.map((digit, index) => (
+										<TextField
+											key={index}
+											inputRef={(el) => (inputRefs.current[index] = el)}
+											value={digit}
+											onChange={(e) => handleCodeChange(index, e.target.value)}
+											onKeyDown={(e) => handleKeyDown(index, e)}
+											onPaste={handlePaste}
+											error={!!errors.verificationCode}
+											slotProps={{
+												input: {
+													inputProps: {
+														maxLength: 1,
+													},
 												},
-											},
 										}}
-										sx={{
-											flex: 1,
-											"& input": {
-												textAlign: "center",
-												fontSize: "24px",
-												fontWeight: "bold",
-												padding: { xs: "12px 0", sm: "16px 0" },
-											},
-										}}
-									/>
-								))}
+											sx={{
+												flex: 1,
+												"& input": {
+													textAlign: "center",
+													fontSize: "24px",
+													fontWeight: "bold",
+													padding: { xs: "12px 0", sm: "16px 0" },
+												},
+											}}
+										/>
+									))}
+								</Box>
+								<Collapse
+									in={!!errors.verificationCode}
+									timeout={300}
+									sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}
+								>
+									<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}>
+										{errors.verificationCode}
+									</FormHelperText>
+								</Collapse>
 							</Box>
-							<Collapse in={!!errors.verificationCode} timeout={300}>
-								<FormHelperText error>{errors.verificationCode}</FormHelperText>
-							</Collapse>
 
-							<TextField
-								fullWidth
-								label="New Password"
-								name="password"
-								margin="normal"
-								type={showPassword ? "text" : "password"}
-								value={resetPasswordPayload.password}
-								onChange={handlePasswordChange}
-								error={!!errors.password}
-								slotProps={{
-									input: {
-										endAdornment: (
-											<InputAdornment position="end">
-												<IconButton aria-label={showPassword ? "hide the password" : "display the password"} onClick={() => setShowPassword(!showPassword)} edge="end">
-													{showPassword ? <Visibility /> : <VisibilityOff />}
-												</IconButton>
-											</InputAdornment>
-										),
-									},
-								}}
-							/>
-							<Collapse in={!!errors.password} timeout={300}>
-								<FormHelperText error>{errors.password}</FormHelperText>
-							</Collapse>
+							<Box sx={{ position: "relative", mb: 3 }}>
+								<TextField
+									fullWidth
+									label="New Password"
+									name="password"
+									type={showPassword ? "text" : "password"}
+									value={resetPasswordPayload.password}
+									onChange={handlePasswordChange}
+									error={!!errors.password}
+									slotProps={{
+										input: {
+											endAdornment: (
+												<InputAdornment position="end">
+													<IconButton aria-label={showPassword ? "hide the password" : "display the password"} onClick={() => setShowPassword(!showPassword)} edge="end">
+														{showPassword ? <Visibility /> : <VisibilityOff />}
+													</IconButton>
+												</InputAdornment>
+											),
+										},
+									}}
+								/>
+								<Collapse
+									in={!!errors.password}
+									timeout={300}
+									sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}
+								>
+									<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}>
+										{errors.password}
+									</FormHelperText>
+								</Collapse>
+							</Box>
 
 							<Button disabled={loading} type="submit" fullWidth variant="contained" sx={{ mt: 2 }}>
 								{loading ? "Resetting..." : "Reset Password"}
