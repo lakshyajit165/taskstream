@@ -112,7 +112,7 @@ public class OAuthService {
                     provider + " OAuth server URL is not configured"
             );
         }
-
+        // OAUTH:DECRYPT | decrypt values here
         return new OAuthConfiguration(
                 credentials.getClientId(),
                 credentials.getClientSecret(),
@@ -144,10 +144,12 @@ public class OAuthService {
         credentials.setServerUrl(oauthConfigRequest.getServerUrl());
 
         if (oauthConfigRequest.getClientId() != null) {
+            // OAUTH:ENCRYPT | encrypt the client id here
             credentials.setClientId(oauthConfigRequest.getClientId());
         }
 
         if (oauthConfigRequest.getClientSecret() != null) {
+            // OAUTH:ENCRYPT | encrypt the client secret here
             credentials.setClientSecret(oauthConfigRequest.getClientSecret());
         }
 
