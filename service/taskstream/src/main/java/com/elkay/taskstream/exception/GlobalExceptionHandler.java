@@ -27,6 +27,14 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new GenericResponse<>(ex.getMessage(), true));
     }
 
+    @ExceptionHandler(OAuthCredentialCryptoException.class)
+    public ResponseEntity<GenericResponse<Void>> handleOAuthCredentialCryptoException(
+            OAuthCredentialCryptoException ex, HttpServletRequest request) {
+        return ResponseEntity
+                .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new GenericResponse<>("Unable to process OAuth credentials", true));
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<GenericResponse<Void>> handleResourceNotFoundException(ResourceNotFoundException ex, HttpServletRequest request) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(new GenericResponse<>(ex.getMessage(), true));
