@@ -20,6 +20,7 @@ import com.elkay.taskstream.auth.repository.OAuthIdentityRepository;
 import com.elkay.taskstream.auth.repository.RoleRepository;
 import com.elkay.taskstream.auth.repository.UserRepository;
 import com.elkay.taskstream.auth.utils.OAuthUtils;
+import com.elkay.taskstream.common_utils.SecurityUtils;
 import com.elkay.taskstream.config.AdminConfig;
 import com.elkay.taskstream.exception.ResourceAlreadyExistsException;
 import com.elkay.taskstream.exception.ResourceNotFoundException;
@@ -47,6 +48,7 @@ public class OAuthService {
     private final SecureRandom secureRandom = new SecureRandom();
     private final GithubOAuthClient githubOAuthClient;
     private final GitlabOAuthClient gitlabOAuthClient;
+    private final SecurityUtils securityUtils;
 
     @Value("${spring.application.server_domain}")
     private String serverDomain;
@@ -56,7 +58,11 @@ public class OAuthService {
             OAuthIdentityRepository oauthIdentityRepository,
             UserRepository userRepository,
             RoleRepository roleRepository,
-            JWTUtil jwtUtil, GithubOAuthClient githubOAuthClient, GitlabOAuthClient gitlabOAuthClient) {
+            JWTUtil jwtUtil,
+            GithubOAuthClient githubOAuthClient,
+            GitlabOAuthClient gitlabOAuthClient,
+            SecurityUtils securityUtils
+            ) {
 
         this.oauthCredentialsRepository = oauthCredentialsRepository;
         this.oauthIdentityRepository = oauthIdentityRepository;
@@ -65,6 +71,7 @@ public class OAuthService {
         this.jwtUtil = jwtUtil;
         this.githubOAuthClient = githubOAuthClient;
         this.gitlabOAuthClient = gitlabOAuthClient;
+        this.securityUtils = securityUtils;
     }
 
     /*
@@ -112,10 +119,11 @@ public class OAuthService {
                     provider + " OAuth server URL is not configured"
             );
         }
-
+        String decryptedClientId = securityUtils.decrypt(credentials.getClientId());
+        String decryptedClientSecret = securityUtils.decrypt(credentials.getClientSecret());
         return new OAuthConfiguration(
-                credentials.getClientId(),
-                credentials.getClientSecret(),
+                decryptedClientId,
+                decryptedClientSecret,
                 credentials.getServerUrl().replaceAll("/+$", "")
         );
     }
@@ -144,11 +152,13 @@ public class OAuthService {
         credentials.setServerUrl(oauthConfigRequest.getServerUrl());
 
         if (oauthConfigRequest.getClientId() != null) {
-            credentials.setClientId(oauthConfigRequest.getClientId());
+            String encryptedClientId = securityUtils.encrypt(oauthConfigRequest.getClientId());
+            credentials.setClientId(encryptedClientId);
         }
 
         if (oauthConfigRequest.getClientSecret() != null) {
-            credentials.setClientSecret(oauthConfigRequest.getClientSecret());
+            String encryptedClientSecret = securityUtils.encrypt(oauthConfigRequest.getClientSecret());
+            credentials.setClientSecret(encryptedClientSecret);
         }
 
         credentials.setOauthEnabled(true);

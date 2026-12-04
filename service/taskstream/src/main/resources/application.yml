@@ -62,3 +62,4 @@ security:
   jwt:
     # Set JWT_SECRET from a secrets manager in deployed environments.
     secret: ${JWT_SECRET:}
+  oauth_encryption_secret_key: ${OAUTH_ENCRYPTION_SECRET_KEY:}
