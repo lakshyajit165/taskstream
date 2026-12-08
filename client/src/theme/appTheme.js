@@ -9,7 +9,10 @@ import { createTheme } from "@mui/material/styles";
  */
 const brandTokens = {
 	light: {
-		band: "#1976d2", // Material UI default primary, same blue the AppBar used before
+		bar: "#f5f5f5", // same grey as the page body (palette.background.default) so it reads as separate from the blue hero band
+		onBar: "rgba(0, 0, 0, 0.87)",
+		barBorder: "rgba(0, 0, 0, 0.12)",
+		band: "#1976d2", // Material UI default primary
 		bandBorder: "rgba(255, 255, 255, 0.18)",
 		onBand: "#ffffff",
 		onBandMuted: "rgba(255, 255, 255, 0.85)",
@@ -19,7 +22,10 @@ const brandTokens = {
 		rowSelected: "rgba(25, 118, 210, 0.14)",
 	},
 	dark: {
-		band: "#1976d2",
+		bar: "#121212", // same as the page body (palette.background.default)
+		onBar: "#ffffff",
+		barBorder: "rgba(255, 255, 255, 0.12)",
+		band: "#1565c0",
 		bandBorder: "rgba(255, 255, 255, 0.18)",
 		onBand: "#ffffff",
 		onBandMuted: "rgba(255, 255, 255, 0.85)",
@@ -65,9 +71,9 @@ export const createAppTheme = (mode) => {
 				defaultProps: { elevation: 0 },
 				styleOverrides: {
 					colorPrimary: {
-						backgroundColor: brand.band,
-						color: brand.onBand,
-						borderBottom: `1px solid ${brand.bandBorder}`,
+						backgroundColor: brand.bar,
+						color: brand.onBar,
+						borderBottom: `1px solid ${brand.barBorder}`,
 					},
 				},
 			},

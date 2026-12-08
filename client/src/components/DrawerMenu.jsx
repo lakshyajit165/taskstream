@@ -121,7 +121,7 @@ const DrawerMenu = () => {
 					},
 				}}
 			>
-				<Toolbar sx={{ justifyContent: "space-between", bgcolor: "brand.band", color: "brand.onBand" }}>
+				<Toolbar sx={{ justifyContent: "space-between", bgcolor: "brand.bar", color: "brand.onBar", borderBottom: 1, borderColor: "brand.barBorder" }}>
 					<Typography variant="h6" noWrap sx={{ fontWeight: 700, letterSpacing: "-0.01em" }}>
 						taskstream_
 					</Typography>
