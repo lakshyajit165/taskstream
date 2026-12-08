@@ -1,6 +1,6 @@
 // src/pages/Home.jsx
 import React, { useState, useEffect, useContext } from "react";
-import { Box, Typography, Autocomplete, TextField, Paper, CircularProgress, Button, IconButton, Stack } from "@mui/material";
+import { Box, Typography, Autocomplete, TextField, Paper, CircularProgress, Button, IconButton, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { ToastContext } from "../../context/ToastContext";
 import { getProjects } from "../../api/project/projects";
 import { getTasksByProject, updateTask } from "../../api/task/tasks";
@@ -12,6 +12,9 @@ import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import InfoOutlineIcon from "@mui/icons-material/InfoOutline";
 import PageLayout from "../../components/layout/PageLayout";
 import TaskStatus from "../../components/TaskStatus";
+import TaskTimeline from "../../components/TaskTimeline";
+import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
+import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
 import { TASK_STATUS } from "../../components/taskStatusMeta";
 import { dueDateStat } from "../../utils/dateUtils";
 import { useNavigate } from "react-router-dom";
@@ -28,6 +31,8 @@ const Home = () => {
 	const [tasksLoading, setTasksLoading] = useState(false);
 	const [openCreateAndUpdateTaskDialog, setOpenCreateAndUpdateTaskDialog] = useState(false);
 	const [taskState, setTaskState] = useState(null);
+	// Presentation-only: "dashboard" (kanban board) or "timeline" of the tasks already loaded.
+	const [view, setView] = useState("dashboard");
 	// flag that denotes tasks created in the current session - irrespective of the number of "tasks"
 	const [taskCreatedFlag, setTaskCreatedFlag] = useState(0);
 	const navigate = useNavigate();
@@ -177,12 +182,25 @@ const Home = () => {
 						renderInput={(params) => <TextField {...params} size="small" label="Select Project" placeholder="Search project..." />}
 						sx={{ width: "100%", maxWidth: { sm: 360 } }}
 					/>
-					{selectedProject && !tasksLoading && (
-						<Stack direction="row" sx={{ flexWrap: "wrap", columnGap: 2.5, rowGap: 1 }} aria-label="Task summary">
-							{stateKeys.map((state) => (
-								<TaskStatus key={state} state={state} count={groupedTasks[state].length} />
-							))}
-						</Stack>
+					{selectedProject && (
+						<ToggleButtonGroup
+							value={view}
+							exclusive
+							size="small"
+							color="primary"
+							onChange={(event, nextView) => nextView && setView(nextView)}
+							aria-label="Task view"
+							sx={{ ml: { sm: "auto" } }}
+						>
+							<ToggleButton value="dashboard" aria-label="Dashboard view" sx={{ px: 1.75, gap: 0.75, fontWeight: 600 }}>
+								<ViewColumnOutlinedIcon fontSize="small" />
+								Dashboard
+							</ToggleButton>
+							<ToggleButton value="timeline" aria-label="Timeline view" sx={{ px: 1.75, gap: 0.75, fontWeight: 600 }}>
+								<TimelineOutlinedIcon fontSize="small" />
+								Timeline
+							</ToggleButton>
+						</ToggleButtonGroup>
 					)}
 				</Box>
 
@@ -217,6 +235,8 @@ const Home = () => {
 					<Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
 						<CircularProgress />
 					</Box>
+				) : view === "timeline" ? (
+					<TaskTimeline tasks={tasks} projectDueDate={selectedProject.dueDate} onOpenTask={viewTask} />
 				) : (
 					<Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, gap: 2 }}>
 						{Object.entries(groupedTasks).map(([taskState, taskList]) => (
