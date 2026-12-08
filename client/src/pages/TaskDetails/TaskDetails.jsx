@@ -15,13 +15,16 @@ import {
 	DialogContent,
 	DialogContentText,
 	DialogActions,
-	Divider, // Added Divider for visual separation
-	Grid, // Added Grid for layout
+	Divider,
+	Paper,
 } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import { ToastContext } from "../../context/ToastContext";
 import { deleteTask, getTaskById } from "../../api/task/tasks";
 import CreateAndUpdateTask from "../../components/CreateAndUpdateTask";
+import PageLayout from "../../components/layout/PageLayout";
+import TaskStatus from "../../components/TaskStatus";
+import { dueDateStat } from "../../utils/dateUtils";
 import resourceNotFoundLightTheme from "../../assets/resource_not_found_light_theme.png";
 import resourceNotFoundDarkTheme from "../../assets/resource_not_foun_dark_theme.png";
 import { CustomThemeContext } from "../../context/CustomThemeContext";
@@ -195,52 +198,44 @@ const TaskDetails = () => {
 			<Typography variant="caption" color="text.secondary" display="block" sx={{ fontWeight: "bold" }}>
 				{label}
 			</Typography>
-			<Typography variant="body1" sx={{ maxWidth: "150px" }}>
+			<Typography variant="body1" sx={{ overflowWrap: "anywhere" }}>
 				{value}
 			</Typography>
 		</Box>
 	);
 
+	const chipSx = { textTransform: "capitalize", borderRadius: 1 };
+
+	const taskMeta = (
+		<Stack direction="row" sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
+			<Box sx={{ bgcolor: "background.paper", color: "text.primary", borderRadius: 1, px: 1.25, py: 0.5, display: "inline-flex" }}>
+				<TaskStatus state={task.state} />
+			</Box>
+			<Chip size="small" label={`Priority: ${formatEnum(task.priority)}`} color={getPriorityColor(task.priority)} sx={chipSx} />
+			<Chip size="small" label={`Type: ${formatEnum(task.type)}`} sx={{ ...chipSx, bgcolor: "brand.bandBorder", color: "brand.onBand" }} />
+			{task.targetVersion && <Chip size="small" label={`Version: ${task.targetVersion}`} sx={{ ...chipSx, bgcolor: "brand.bandBorder", color: "brand.onBand" }} />}
+		</Stack>
+	);
+
 	return (
-		<Container sx={{ maxWidth: { xs: 400, sm: 800 } }}>
-			<Box sx={{ my: 2 }}>
-				{/* Header and Title */}
-				<Typography variant="h5" component="h1" gutterBottom>
-					{task.title}
-				</Typography>
-
-				{/* Status Chips */}
-				<Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", mt: 2, mb: 2, gap: 1 }}>
-					<Chip size="small" label={formatEnum(task.state)} color="primary" variant="filled" sx={{ textTransform: "capitalize", borderRadius: "5px" }} />
-					<Chip
-						size="small"
-						label={`Priority: ${formatEnum(task.priority)}`}
-						color={getPriorityColor(task.priority)}
-						variant="outlined"
-						sx={{ textTransform: "capitalize", borderRadius: "5px" }}
-					/>
-					<Chip size="small" label={`Type: ${formatEnum(task.type)}`} color="info" variant="outlined" sx={{ textTransform: "capitalize", borderRadius: "5px" }} />
-					{task.targetVersion && <Chip size="small" label={`Version: ${task.targetVersion}`} color="default" variant="outlined" sx={{ borderRadius: "5px" }} />}
-				</Stack>
-
-				<Divider sx={{ my: 1 }} />
-
+		<PageLayout title={task.title} subtitle={task.projectName ? `Part of ${task.projectName}` : undefined} meta={taskMeta} stat={dueDateStat(task.dueDate, "task")} maxWidth={900}>
+			<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, minWidth: 0 }}>
 				{/* Task Description */}
-				<Box sx={{ mb: 2 }}>
-					<Typography variant="h6" component="h2" gutterBottom sx={{ fontWeight: 500 }}>
+				<Box sx={{ mb: 2, overflowWrap: "anywhere", "& img": { maxWidth: "100%", height: "auto" } }}>
+					<Typography variant="h6" component="h2" gutterBottom sx={{ fontWeight: 600 }}>
 						Description
 					</Typography>
 					<ReactMarkdown>{task.description}</ReactMarkdown>
 				</Box>
 
-				<Divider sx={{ my: 1 }} />
+				<Divider sx={{ my: 2 }} />
 
-				<Grid container spacing={4} sx={{ display: "flex", justifyContent: "flex-start", mb: 2 }}>
+				<Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, minmax(0, 1fr))" }, gap: { xs: 2, sm: 4 }, mb: 3 }}>
 					{/* Column 1: Core Dates & Assignment */}
-					<Grid>
+					<Box sx={{ minWidth: 0 }}>
 						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
 							<AssignmentOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 400, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: "inherit" }}>
 								Audit Trail
 							</Typography>
 						</Box>
@@ -248,33 +243,32 @@ const TaskDetails = () => {
 						<DetailItem label="Last Updated By" value={task.updatedByName || "N/A"} />
 						<DetailItem label="Created At" value={task.createdAt ? formatDate(task.createdAt) : "N/A"} />
 						<DetailItem label="Last Updated At" value={task.updatedAt ? formatDate(task.updatedAt) : "N/A"} />
-					</Grid>
+					</Box>
 					{/* Column 2: Project Context */}
-					<Grid>
+					<Box sx={{ minWidth: 0 }}>
 						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
 							<ArticleOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 400, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: "inherit" }}>
 								Project Context
 							</Typography>
 						</Box>
 						<DetailItem label="Project Name" value={task.projectName || "N/A"} />
 						<DetailItem label="Project Due Date" value={task.projectDueDate ? formatDate(task.projectDueDate) : "Not Set"} />
-					</Grid>
+					</Box>
 
-					{/* Column 3: Audit Trail */}
-
-					<Grid>
+					{/* Column 3: Dates & Assignment */}
+					<Box sx={{ minWidth: 0 }}>
 						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
 							<CalendarTodayOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 400, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: "inherit" }}>
 								Dates & Assignment
 							</Typography>
 						</Box>
 						<DetailItem label="Task Due Date" value={task.dueDate ? formatDate(task.dueDate) : "Not Set"} />
 						<DetailItem label="Assigned To" value={task.assignedToName || "Unassigned"} />
 						<DetailItem label="Restricted Edit" value={task.restrictedEdit ? "Yes" : "No"} />
-					</Grid>
-				</Grid>
+					</Box>
+				</Box>
 
 				{/* <Divider sx={{ my: 2 }} /> */}
 
@@ -319,9 +313,9 @@ const TaskDetails = () => {
 						</Button>
 					</DialogActions>
 				</Dialog>
-			</Box>
+			</Paper>
 			{openCreateAndUpdateTaskDialog && <CreateAndUpdateTask config={createAndUpdateTaskProps} />}
-		</Container>
+		</PageLayout>
 	);
 };
 

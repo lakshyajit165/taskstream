@@ -16,7 +16,9 @@ const NotFound = () => {
 				alignItems: "center",
 				// 5. Ensure the box takes up the full viewport height minus any header/footer
 				//    (or 100% of its parent container, e.g., the DrawerMenu content area)
-				minHeight: "80vh", // Adjust this value (e.g., 100vh, 80vh) based on your layout needs
+				minHeight: "80vh",
+				px: 3,
+				boxSizing: "border-box", // Adjust this value (e.g., 100vh, 80vh) based on your layout needs
 
 				// Remove the redundant my: 4 style as centering handles the placement
 			}}

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useContext, useRef, useCallback } from "rea
 import { getProjects } from "../../api/project/projects";
 import { ToastContext } from "../../context/ToastContext";
 import { useNavigate } from "react-router-dom";
-import { Container, Box, Typography, CircularProgress, Pagination, Stack, Chip, List, ListItemButton, Paper, TextField, IconButton } from "@mui/material";
+import { Box, Typography, CircularProgress, Pagination, Stack, Chip, List, ListItemButton, Paper, TextField, IconButton } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import noDataImg from "../../assets/no_data.png";
 import AddIcon from "@mui/icons-material/Add";
@@ -19,6 +19,9 @@ import Button from "@mui/material/Button";
 import { DatePicker } from "@mui/x-date-pickers";
 import { buildQueryParams } from "../../api/utils/apiUtils";
 import Badge from "@mui/material/Badge";
+import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
+import PageLayout from "../../components/layout/PageLayout";
+import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
 
 const Projects = () => {
 	const { showToast } = useContext(ToastContext);
@@ -239,56 +242,47 @@ const Projects = () => {
 	);
 
 	return (
-		<Container maxWidth={false} sx={{ width: "100%", maxWidth: { xs: "100%", sm: "820px" }, py: { xs: 2.5, sm: 4 } }}>
-			<Box sx={{ mb: { xs: 3, sm: 4 } }}>
-				<Box sx={{ mb: 2.5 }}>
-					<Typography variant="h4" component="h1" sx={{ fontWeight: 600, fontSize: { xs: "1.75rem", sm: "2rem" } }}>
-						Projects
-					</Typography>
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-						Manage your project spaces and keep work organized.
-					</Typography>
-				</Box>
-				<Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap" }}>
-						<TextField
-							fullWidth
-							variant="outlined"
-							size="small"
-							placeholder="Search projects..."
-							value={searchFilters.searchText}
-							onChange={handleSearchTextChange}
-							slotProps={{
-								input: {
-									startAdornment: (
-										<InputAdornment position="start">
-											<SearchIcon />
-										</InputAdornment>
-									),
-								},
-							}}
-							sx={{ flex: "1 1 260px", minWidth: { xs: "100%", sm: 240 } }}
-						/>
-						<IconButton
-							component={RouterLink}
-							to="/projects/new"
-							color="primary"
-							aria-label="Create new project"
+		<PageLayout title="Projects" subtitle="Manage your project spaces and keep work organized." maxWidth={CONTENT_MAX_WIDTH}>
+			<Paper elevation={0} sx={{ minWidth: 0, overflow: "hidden" }}>
+				<Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", p: { xs: 2, sm: 3 }, borderBottom: 1, borderColor: "divider" }}>
+					<TextField
+						fullWidth
+						variant="outlined"
+						size="small"
+						placeholder="Search projects..."
+						value={searchFilters.searchText}
+						onChange={handleSearchTextChange}
+						slotProps={{
+							input: {
+								startAdornment: (
+									<InputAdornment position="start">
+										<SearchIcon />
+									</InputAdornment>
+								),
+							},
+						}}
+						sx={{ flex: "1 1 260px", minWidth: { xs: "100%", sm: 240 } }}
+					/>
+					<IconButton
+						component={RouterLink}
+						to="/projects/new"
+						color="primary"
+						aria-label="Create new project"
 						sx={{ width: 40, height: 40, flexShrink: 0, border: 1, borderColor: "divider", borderRadius: 1 }}
+					>
+						<AddIcon />
+					</IconButton>
+					<Badge badgeContent={dialogFilterCount} color="primary">
+						<IconButton
+							color="default"
+							aria-label="Toggle filters"
+							onClick={handleFilterDialogOpen}
+							size="small"
+							sx={{ minWidth: 40, minHeight: 40, border: 1, borderColor: "divider", borderRadius: 1 }}
 						>
-							<AddIcon />
+							<TuneIcon />
 						</IconButton>
-						<Badge badgeContent={dialogFilterCount} color="primary">
-							<IconButton
-								color="default"
-								aria-label="Toggle filters"
-								onClick={handleFilterDialogOpen}
-								size="small"
-								sx={{ minWidth: 40, minHeight: 40, border: 1, borderColor: "divider", borderRadius: 1 }}
-							>
-								<TuneIcon />
-							</IconButton>
-						</Badge>
-					</Box>
+					</Badge>
 				</Box>
 
 				{loading ? (
@@ -299,7 +293,7 @@ const Projects = () => {
 					<>
 						{projects.length === 0 ? (
 							<Box sx={{ py: { xs: 4, sm: 6 }, px: 2, textAlign: "center" }}>
-								<img src={noDataImg} alt="No projects illustration" style={{ maxWidth: "300px", marginBottom: "16px" }} />
+								<img src={noDataImg} alt="No projects illustration" style={{ maxWidth: "300px", width: "100%", marginBottom: "16px" }} />
 								<Typography variant="h6" component="p" sx={{ fontWeight: 600, mb: 0.75 }}>
 									No projects found
 								</Typography>
@@ -308,18 +302,25 @@ const Projects = () => {
 								</Typography>
 							</Box>
 						) : (
-							<List disablePadding component="ul" sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
+							<List disablePadding component="ul">
 								{projects.map((project) => (
-									<Paper key={project.id} component="li" variant="outlined" sx={{ listStyle: "none", overflow: "hidden", borderLeft: 3, borderLeftColor: "primary.main", transition: "box-shadow 150ms ease", "&:hover": { boxShadow: 1 } }}>
-										<ListItemButton onClick={() => navigate(`/projects/${project.id}`)} sx={{ p: { xs: 1.75, sm: 2.25 }, alignItems: "flex-start", "&:hover": { bgcolor: "transparent" } }}>
+									<Box key={project.id} component="li" sx={{ listStyle: "none", borderBottom: 1, borderColor: "divider", "&:last-of-type": { borderBottom: 0 } }}>
+										<ListItemButton
+											onClick={() => navigate(`/projects/${project.id}`)}
+											sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.75, sm: 2.25 }, alignItems: "flex-start", "&:hover": { bgcolor: "brand.rowHover" } }}
+										>
 											<Box sx={{ flex: 1, minWidth: 0 }}>
 												<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1.5, flexWrap: "wrap" }}>
-													<Typography variant="h6" component="h2" sx={{ fontWeight: 600, lineHeight: 1.35, overflowWrap: "anywhere" }}>
+													<Typography variant="h6" component="h2" sx={{ fontWeight: 600, lineHeight: 1.35, overflowWrap: "anywhere", minWidth: 0 }}>
 														{project.title}
 													</Typography>
-													<Typography variant="body2" color="text.secondary" sx={{ flexShrink: 0 }}>
-														Due {new Date(project.dueDate).toLocaleDateString()}
-													</Typography>
+													<Chip
+														icon={<EventOutlinedIcon />}
+														label={`Due ${new Date(project.dueDate).toLocaleDateString()}`}
+														size="small"
+														color="secondary"
+														sx={{ flexShrink: 0 }}
+													/>
 												</Box>
 												<ProjectDescription description={project.description} />
 												{project.tags && project.tags.length > 0 && (
@@ -331,18 +332,19 @@ const Projects = () => {
 												)}
 											</Box>
 										</ListItemButton>
-									</Paper>
+									</Box>
 								))}
 							</List>
 						)}
 
 						{totalPages > 1 && (
-							<Box sx={{ display: "flex", justifyContent: "center", mt: 3 }}>
+							<Box sx={{ display: "flex", justifyContent: "center", p: 2, borderTop: 1, borderColor: "divider" }}>
 								<Pagination count={totalPages} page={page} onChange={handlePageChange} color="primary" />
 							</Box>
 						)}
 					</>
 				)}
+			</Paper>
 			<Dialog open={openFilterDialog} onClose={handleFilterDialogClose} maxWidth="sm" fullWidth>
 				<DialogTitle>Filter Projects</DialogTitle>
 				<DialogContent>
@@ -474,7 +476,7 @@ const Projects = () => {
 					</Button>
 				</DialogActions>
 			</Dialog>
-		</Container>
+		</PageLayout>
 	);
 };
 

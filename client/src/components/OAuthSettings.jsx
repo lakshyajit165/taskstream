@@ -360,7 +360,7 @@ const OAuthSettings = () => {
 	const selectedProvider = OAUTH_PROVIDERS[oauthProvider];
 
 	return (
-		<Box sx={{ my: 4 }}>
+		<Box>
 			<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
 				<Typography variant="h6" component="h2">
 					Enable OAuth

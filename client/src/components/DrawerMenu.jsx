@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 
 import { Box, Drawer, CssBaseline, Toolbar, Typography, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider, AppBar, Avatar } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
 
 import MenuIcon from "@mui/icons-material/Menu";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
@@ -22,6 +23,8 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { ToastContext } from "../context/ToastContext";
 import { ProjectContext } from "../context/ProjectContext";
 import { AuthContext } from "../context/AuthContext";
+import { CustomThemeContext } from "../context/CustomThemeContext";
+import { createAppTheme } from "../theme/appTheme";
 
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 
@@ -31,6 +34,10 @@ const DrawerMenu = () => {
 	const { showToast } = useContext(ToastContext);
 	const { setSelectedProject } = useContext(ProjectContext);
 	const { user, setLogoutState } = useContext(AuthContext);
+	const { mode } = useContext(CustomThemeContext);
+
+	// Product theme is scoped to the signed-in shell so auth screens keep the app-wide theme.
+	const appTheme = React.useMemo(() => createAppTheme(mode), [mode]);
 
 	const navigate = useNavigate();
 
@@ -71,16 +78,17 @@ const DrawerMenu = () => {
 	};
 
 	return (
-		<Box sx={{ display: "flex" }}>
+		<ThemeProvider theme={appTheme}>
+		<Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default", overflowX: "hidden" }}>
 			<CssBaseline />
 
 			<AppBar position="fixed" color="primary">
 				<Toolbar>
-					<IconButton color="inherit" edge="start" onClick={handleDrawerOpen} sx={{ mr: 2 }}>
+					<IconButton color="inherit" edge="start" onClick={handleDrawerOpen} aria-label="Open navigation menu" sx={{ mr: 2 }}>
 						<MenuIcon />
 					</IconButton>
 
-					<Typography variant="h6" noWrap sx={{ fontWeight: "bold" }}>
+					<Typography variant="h6" noWrap sx={{ fontWeight: 700, letterSpacing: "-0.01em" }}>
 						taskstream_
 					</Typography>
 
@@ -91,8 +99,8 @@ const DrawerMenu = () => {
 							height: 36,
 							fontSize: "0.9rem",
 							fontWeight: "bold",
-							color: "black",
-							backgroundColor: "#fff",
+							color: "brand.onAccent",
+							bgcolor: "brand.accent",
 						}}
 					>
 						{getInitials(user?.name)}
@@ -113,8 +121,11 @@ const DrawerMenu = () => {
 					},
 				}}
 			>
-				<Toolbar sx={{ justifyContent: "flex-end" }}>
-					<IconButton onClick={handleDrawerClose}>
+				<Toolbar sx={{ justifyContent: "space-between", bgcolor: "brand.band", color: "brand.onBand" }}>
+					<Typography variant="h6" noWrap sx={{ fontWeight: 700, letterSpacing: "-0.01em" }}>
+						taskstream_
+					</Typography>
+					<IconButton color="inherit" onClick={handleDrawerClose} aria-label="Close navigation menu">
 						<ChevronLeftIcon />
 					</IconButton>
 				</Toolbar>
@@ -209,11 +220,12 @@ const DrawerMenu = () => {
 				</DialogActions>
 			</Dialog>
 
-			<Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+			<Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
 				<Toolbar />
 				<Outlet />
 			</Box>
 		</Box>
+		</ThemeProvider>
 	);
 };
 

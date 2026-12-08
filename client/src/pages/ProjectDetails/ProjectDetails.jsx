@@ -1,7 +1,7 @@
 // src/pages/ProjectDetails.jsx
 import React, { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Container, Box, Typography, CircularProgress, Button, Chip, Stack, Alert, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from "@mui/material";
+import { Container, Box, Typography, CircularProgress, Button, Chip, Stack, Paper, Divider, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import { ToastContext } from "../../context/ToastContext";
 import { deleteProject, getProjectById } from "../../api/project/projects";
@@ -9,6 +9,8 @@ import resourceNotFoundLightTheme from "../../assets/resource_not_found_light_th
 import resourceNotFoundDarkTheme from "../../assets/resource_not_foun_dark_theme.png";
 import { CustomThemeContext } from "../../context/CustomThemeContext";
 import { markdownComponents } from "../../components/markdownComponents";
+import PageLayout from "../../components/layout/PageLayout";
+import { dueDateStat } from "../../utils/dateUtils";
 
 const ProjectDetails = () => {
 	const { mode } = useContext(CustomThemeContext);
@@ -96,23 +98,21 @@ const ProjectDetails = () => {
 		);
 	}
 
+	const tagChips =
+		project.tags && project.tags.length > 0 ? (
+			<Stack direction="row" sx={{ flexWrap: "wrap", gap: 1 }}>
+				{project.tags.map((tag, index) => (
+					<Chip key={index} label={tag} size="small" sx={{ bgcolor: "brand.bandBorder", color: "brand.onBand", borderRadius: 1 }} />
+				))}
+			</Stack>
+		) : undefined;
+
 	return (
-		<Container sx={{ maxWidth: { xs: 400, sm: 800 } }}>
-			<Box sx={{ my: 4 }}>
-				{/* Title */}
-				<Typography variant="h5" component="h1" gutterBottom>
-					{project.title}
+		<PageLayout title={project.title} meta={tagChips} stat={dueDateStat(project.dueDate, "project")} maxWidth={900}>
+			<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, minWidth: 0 }}>
+				<Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: "0.08em" }}>
+					Description
 				</Typography>
-
-				{/* Tags */}
-				{project.tags && project.tags.length > 0 && (
-					<Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", mb: 1, gap: 1 }}>
-						{project.tags.map((tag, index) => (
-							<Chip key={index} label={tag} color="info" variant="outlined" size="small" style={{ borderRadius: "5px" }} />
-						))}
-					</Stack>
-				)}
-
 				{/* Description (Markdown, no border) */}
 				<Box
 					sx={{
@@ -151,8 +151,10 @@ const ProjectDetails = () => {
 					<ReactMarkdown components={markdownComponents}>{project.description}</ReactMarkdown>
 				</Box>
 
+				<Divider sx={{ mb: 2 }} />
+
 				{/* Due Date */}
-				<Typography variant="body1" sx={{ mb: 2 }}>
+				<Typography variant="body1" sx={{ mb: 3 }}>
 					<strong>Due Date:</strong> {new Date(project.dueDate).toLocaleDateString()}
 				</Typography>
 
@@ -202,8 +204,8 @@ const ProjectDetails = () => {
 						</Button>
 					</DialogActions>
 				</Dialog>
-			</Box>
-		</Container>
+			</Paper>
+		</PageLayout>
 	);
 };
 

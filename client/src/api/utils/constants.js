@@ -1,8 +1,3 @@
-export const NEW_TASK_BACKGROUND_COLOR = "#e4f2fdff";
-export const IN_PROGRESS_TASK_BACKGROUND_COLOR = "#fffde7";
-export const COMPLETED_TASK_BACKGROUND_COLOR = "#edfbdeff";
-export const BACKLOG_TASK_BACKGROUND_COLOR = "#ffebee";
-export const DEFAULT_TASK_BACKGROUND_COLOR = "background.paper";
 // In Docker, the client container proxies /api to the backend. During local Vite
 // development, default to the backend's host port unless explicitly configured.
 export const HOST_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";

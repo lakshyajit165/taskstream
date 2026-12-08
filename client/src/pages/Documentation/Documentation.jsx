@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 
-import { Box, Container, Divider, Link, Paper, Stack, Typography } from "@mui/material";
+import { Box, Divider, Link, Paper, Stack, Typography } from "@mui/material";
+import PageLayout from "../../components/layout/PageLayout";
 
 const scrollToSection = (sectionId) => {
 	document.getElementById(sectionId)?.scrollIntoView({
@@ -82,22 +83,24 @@ const Documentation = () => {
 	}, []);
 
 	return (
-		<Container maxWidth="lg" sx={{ py: 4 }}>
+		<PageLayout title="Documentation" subtitle="Guides and setup instructions for configuring and using TaskStream." maxWidth={1100}>
 			<Stack
 				direction={{ xs: "column", lg: "row" }}
-				spacing={{ xs: 4, lg: 5 }}
+				spacing={{ xs: 2, lg: 3 }}
 				justifyContent="center"
 				alignItems={{ xs: "stretch", lg: "flex-start" }}
 			>
-				<Box
+				<Paper
 					component="nav"
+					elevation={0}
 					aria-label="Documentation sections"
 					sx={{
-						width: { xs: "100%", md: 250 },
+						width: { xs: "100%", lg: 250 },
 						flexShrink: 0,
 						position: { lg: "sticky" },
 						top: { lg: 90 },
-						mx: { xs: 0, md: "auto", lg: 0 },
+						p: 1.5,
+						boxSizing: "border-box",
 					}}
 				>
 					<Stack spacing={0.5}>
@@ -107,28 +110,18 @@ const Documentation = () => {
 							</DocLink>
 						))}
 					</Stack>
-				</Box>
+				</Paper>
 
 				<Paper
 					elevation={0}
 					sx={{
 						width: "100%",
-						maxWidth: { md: 700 },
 						flex: { xs: "0 1 auto", lg: "1 1 0%" },
 						minWidth: 0,
+						p: { xs: 2, sm: 4 },
 						boxSizing: "border-box",
-						mx: { xs: "auto", lg: 0 },
 					}}
 				>
-					<Box id="heading">
-						<Typography variant="h4" component="h1" sx={{ fontWeight: "bold", mb: 1 }}>
-							Documentation
-						</Typography>
-
-						<Typography variant="body1" color="text.secondary" sx={{ mb: 4 }}>
-							Guides and setup instructions for configuring and using TaskStream.
-						</Typography>
-					</Box>
 					<Box id="oauth-setup" sx={{ scrollMarginTop: 90 }}>
 						<Typography variant="h5" sx={{ fontWeight: "bold", mb: 1 }}>
 							OAuth Setup
@@ -378,7 +371,7 @@ const Documentation = () => {
 					</Box>
 				</Paper>
 			</Stack>
-		</Container>
+		</PageLayout>
 	);
 };
 

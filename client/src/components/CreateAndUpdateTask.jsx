@@ -22,12 +22,14 @@ import {
 	Collapse,
 	CircularProgress,
 	Tooltip,
+	Paper,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import CloseIcon from "@mui/icons-material/Close";
 import InfoIcon from "@mui/icons-material/Info";
 import ReactMarkdown from "react-markdown";
 import { validateTaskPayload } from "../api/utils/formValidation";
+import { CONTENT_MAX_WIDTH, PAGE_GUTTER_SM } from "./layout/layoutConstants";
 import { createTask, updateTask } from "../api/task/tasks";
 import { ToastContext } from "../context/ToastContext";
 import { searchUsers } from "../api/user/users";
@@ -233,9 +235,9 @@ const CreateAndUpdateTask = (props) => {
 					bgcolor: "background.default",
 				}}
 			>
-			<Container maxWidth={false} sx={{ width: "100%", maxWidth: { xs: "100%", sm: "800px" }, pt: { xs: 3, sm: 4 }, pb: { xs: 2, sm: 3 }, boxSizing: "border-box" }}>
+			<Container maxWidth={false} sx={{ width: "100%", maxWidth: { xs: "100%", sm: `${CONTENT_MAX_WIDTH + PAGE_GUTTER_SM * 16}px` }, px: { xs: 1.5, sm: PAGE_GUTTER_SM }, pt: { xs: 3, sm: 4 }, pb: { xs: 2, sm: 3 }, boxSizing: "border-box" }}>
 				<form onSubmit={submitTask}>
-					<Box>
+					<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 } }}>
 					{/* Title */}
 					<Box sx={{ position: "relative" }}>
 						<TextField fullWidth label="Task title" name="title" value={taskPayload.title} onChange={handleInputChange} error={!!errors.title} />
@@ -466,7 +468,7 @@ const CreateAndUpdateTask = (props) => {
 							<InfoIcon color="action" sx={{ fontSize: 25 }} />
 						</Tooltip>
 					</Box>
-					</Box>
+					</Paper>
 				</form>
 			</Container>
 			</Box>

@@ -1,6 +1,6 @@
 import React, { useContext, useState, useEffect } from "react";
 
-import { Container, Divider } from "@mui/material";
+import { Paper, Stack } from "@mui/material";
 
 import { isCurrentUserAdminFromLocal } from "../../api/utils/apiUtils";
 import { isCurrentUserAdminFromApi } from "../../api/user/users";
@@ -9,6 +9,7 @@ import { ToastContext } from "../../context/ToastContext";
 
 import OAuthSettings from "../../components/OAuthSettings";
 import ThemeSettings from "../../components/ThemeSettings";
+import PageLayout from "../../components/layout/PageLayout";
 
 const Settings = () => {
 	const { showToast } = useContext(ToastContext);
@@ -45,11 +46,18 @@ const Settings = () => {
 	}, []);
 
 	return (
-		<Container sx={{ maxWidth: { xs: 400, sm: 600 } }}>
-			<ThemeSettings />
-			<Divider sx={{ my: 1 }} />
-			{!adminCheckLoading && isAdmin && <OAuthSettings />}
-		</Container>
+		<PageLayout title="Settings" subtitle="Personalise TaskStream and manage how people sign in." maxWidth={760}>
+			<Stack spacing={2}>
+				<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 } }}>
+					<ThemeSettings />
+				</Paper>
+				{!adminCheckLoading && isAdmin && (
+					<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 } }}>
+						<OAuthSettings />
+					</Paper>
+				)}
+			</Stack>
+		</PageLayout>
 	);
 };
 

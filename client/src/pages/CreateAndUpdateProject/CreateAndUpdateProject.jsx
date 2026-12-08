@@ -1,7 +1,7 @@
 // src/pages/CreateAndUpdateProject.jsx
 import React, { useState, useEffect, useContext } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { Container, Box, Typography, TextField, Button, Chip, Stack, Autocomplete, Tabs, Tab, Collapse, FormHelperText, CircularProgress } from "@mui/material";
+import { Paper, Box, Typography, TextField, Button, Chip, Stack, Autocomplete, Tabs, Tab, Collapse, FormHelperText, CircularProgress } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import { ToastContext } from "../../context/ToastContext";
 import { getProjectById, createProject, updateProject } from "../../api/project/projects";
@@ -11,7 +11,8 @@ import CodeIcon from "@mui/icons-material/Code";
 import AddPhotoAlternateOutlinedIcon from "@mui/icons-material/AddPhotoAlternateOutlined";
 import { uploadResources } from "../../utils/resourceUpload";
 import { markdownComponents } from "../../components/markdownComponents";
-import DescriptionOutlinedIcon from "@mui/icons-material/DescriptionOutlined";
+import PageLayout from "../../components/layout/PageLayout";
+import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
 
 const CreateAndUpdateProject = () => {
 	const { showToast } = useContext(ToastContext);
@@ -229,21 +230,12 @@ const CreateAndUpdateProject = () => {
 	};
 
 	return (
-		<Container maxWidth={false} sx={{ width: "100%", maxWidth: { xs: "100%", sm: "800px" }, py: { xs: 2, sm: 4 }, boxSizing: "border-box" }}>
-			<Box sx={{ mb: 4 }}>
-				<Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 1.5, mb: 0.75 }}>
-					<DescriptionOutlinedIcon color="primary" sx={{ fontSize: 28, flexShrink: 0 }} />
-					<Box sx={{ minWidth: 0 }}>
-						<Typography variant="h5" component="h1" sx={{ fontWeight: 600, fontSize: { xs: "1.45rem", sm: "1.75rem" }, lineHeight: 1.25 }}>
-							{isEdit ? "Edit project" : "Create a project"}
-						</Typography>
-						<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
-							{isEdit ? "Update the project details and keep your team aligned." : "Set up a shared space for your team's work."}
-						</Typography>
-					</Box>
-				</Box>
-			</Box>
-
+		<PageLayout
+			title={isEdit ? "Edit project" : "Create a project"}
+			subtitle={isEdit ? "Update the project details and keep your team aligned." : "Set up a shared space for your team's work."}
+			maxWidth={CONTENT_MAX_WIDTH}
+		>
+			<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, minWidth: 0 }}>
 			<form onSubmit={handleSubmit}>
 				<Box sx={{ py: { xs: 0, sm: 1 } }}>
 						<input type="file" hidden multiple accept="image/*,video/*" ref={fileInputRef} onChange={handleFileChange} />
@@ -387,7 +379,8 @@ const CreateAndUpdateProject = () => {
 					</Box>
 				</Box>
 			</form>
-		</Container>
+			</Paper>
+		</PageLayout>
 	);
 };
 

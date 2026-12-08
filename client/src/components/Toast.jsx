@@ -71,6 +71,8 @@ const Toast = ({ open, onClose, severity = "info", message }) => {
 						},
 						maxWidth: "calc(100vw - 32px)",
 						boxSizing: "border-box",
+						borderLeft: 4,
+						borderLeftColor: `${severity === "success" ? "success" : severity === "error" ? "error" : "info"}.main`,
 						display: "flex",
 						flexWrap: "nowrap",
 						alignItems: "center",
