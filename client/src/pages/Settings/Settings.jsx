@@ -10,6 +10,7 @@ import { ToastContext } from "../../context/ToastContext";
 import OAuthSettings from "../../components/OAuthSettings";
 import ThemeSettings from "../../components/ThemeSettings";
 import PageLayout from "../../components/layout/PageLayout";
+import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
 
 const Settings = () => {
 	const { showToast } = useContext(ToastContext);
@@ -46,7 +47,7 @@ const Settings = () => {
 	}, []);
 
 	return (
-		<PageLayout title="Settings" subtitle="Personalise TaskStream and manage how people sign in." maxWidth={760}>
+		<PageLayout title="Settings" subtitle="Personalise TaskStream and manage how people sign in." maxWidth={CONTENT_MAX_WIDTH}>
 			<Stack spacing={2}>
 				<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 } }}>
 					<ThemeSettings />
