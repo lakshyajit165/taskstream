@@ -1,53 +1,55 @@
 import React from "react";
 import { Box, Container, Typography, Button, Grid, Card, CardContent, AppBar, Toolbar, Stack, Paper } from "@mui/material";
 import { CheckCircleOutline, Speed, Groups, Security, Insights, CloudQueue } from "@mui/icons-material";
+import { styles } from "../../components/styles/Landing.styles";
+
 const Landing = () => {
 	const features = [
 		{
-			icon: <CheckCircleOutline sx={{ fontSize: 48, color: "primary.main" }} />,
+			icon: <CheckCircleOutline sx={styles.featureIcon} />,
 			title: "Intuitive Task Management",
 			description: "Create, organize, and track tasks effortlessly with our clean and simple interface.",
 		},
 		{
-			icon: <Groups sx={{ fontSize: 48, color: "primary.main" }} />,
+			icon: <Groups sx={styles.featureIcon} />,
 			title: "Team Collaboration",
 			description: "Work seamlessly with your team, assign tasks, and keep everyone in sync.",
 		},
 		{
-			icon: <Speed sx={{ fontSize: 48, color: "primary.main" }} />,
+			icon: <Speed sx={styles.featureIcon} />,
 			title: "Lightning Fast",
 			description: "Built with modern tech stack for optimal performance and responsiveness.",
 		},
 		{
-			icon: <Insights sx={{ fontSize: 48, color: "primary.main" }} />,
+			icon: <Insights sx={styles.featureIcon} />,
 			title: "Smart Analytics",
 			description: "Gain insights into productivity trends and project progress with detailed analytics.",
 		},
 		{
-			icon: <Security sx={{ fontSize: 48, color: "primary.main" }} />,
+			icon: <Security sx={styles.featureIcon} />,
 			title: "Secure & Private",
 			description: "Your data is protected with enterprise-grade security and encryption.",
 		},
 		{
-			icon: <CloudQueue sx={{ fontSize: 48, color: "primary.main" }} />,
+			icon: <CloudQueue sx={styles.featureIcon} />,
 			title: "Cloud Synced",
 			description: "Access your tasks from anywhere, anytime with automatic cloud synchronization.",
 		},
 	];
 
 	return (
-		<Box sx={{ minHeight: "100vh", bgcolor: "background.default" }}>
+		<Box sx={styles.root}>
 			{/* Navigation Bar */}
-			<AppBar position="static" elevation={0} sx={{ bgcolor: "white", borderBottom: 1, borderColor: "divider" }}>
+			<AppBar position="static" elevation={0} sx={styles.appBar}>
 				<Toolbar>
-					<Typography variant="h5" sx={{ flexGrow: 1, fontWeight: 700, color: "primary.main" }}>
+					<Typography variant="h5" sx={styles.logo}>
 						TaskStream
 					</Typography>
 					<Stack direction="row" spacing={2}>
-						<Button color="inherit" sx={{ color: "text.primary" }}>
+						<Button color="inherit" sx={styles.navButton}>
 							Features
 						</Button>
-						<Button color="inherit" sx={{ color: "text.primary" }}>
+						<Button color="inherit" sx={styles.navButton}>
 							About
 						</Button>
 						<Button variant="outlined" color="primary">
@@ -62,47 +64,29 @@ const Landing = () => {
 
 			{/* Hero Section */}
 			<Box
-				sx={{
-					background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-					color: "white",
-					py: 12,
-					position: "relative",
-					overflow: "hidden",
-				}}
+				sx={styles.hero}
 			>
 				<Container maxWidth="lg">
 					<Grid container spacing={4} alignItems="center">
 						<Grid item xs={12} md={6}>
-							<Typography variant="h2" component="h1" gutterBottom sx={{ fontWeight: 700 }}>
+							<Typography variant="h2" component="h1" gutterBottom sx={styles.heroTitle}>
 								Streamline Your Workflow
 							</Typography>
-							<Typography variant="h5" paragraph sx={{ mb: 4, opacity: 0.9 }}>
+							<Typography variant="h5" paragraph sx={styles.heroSubtitle}>
 								The modern task management solution for teams that want to get things done efficiently.
 							</Typography>
 							<Stack direction="row" spacing={2}>
 								<Button
 									variant="contained"
 									size="large"
-									sx={{
-										bgcolor: "white",
-										color: "primary.main",
-										px: 4,
-										py: 1.5,
-										"&:hover": { bgcolor: "grey.100" },
-									}}
+									sx={styles.heroPrimaryButton}
 								>
 									Start Free Trial
 								</Button>
 								<Button
 									variant="outlined"
 									size="large"
-									sx={{
-										borderColor: "white",
-										color: "white",
-										px: 4,
-										py: 1.5,
-										"&:hover": { borderColor: "white", bgcolor: "rgba(255,255,255,0.1)" },
-									}}
+									sx={styles.heroSecondaryButton}
 								>
 									Watch Demo
 								</Button>
@@ -111,17 +95,12 @@ const Landing = () => {
 						<Grid item xs={12} md={6}>
 							<Paper
 								elevation={8}
-								sx={{
-									p: 3,
-									bgcolor: "rgba(255,255,255,0.1)",
-									backdropFilter: "blur(10px)",
-									borderRadius: 3,
-								}}
+								sx={styles.heroPanel}
 							>
 								<Typography variant="h6" gutterBottom>
 									✨ Ready to boost productivity?
 								</Typography>
-								<Typography variant="body2" sx={{ opacity: 0.9 }}>
+								<Typography variant="body2" sx={styles.heroPanelText}>
 									Join thousands of teams already using TaskStream to manage their projects efficiently.
 								</Typography>
 							</Paper>
@@ -131,12 +110,12 @@ const Landing = () => {
 			</Box>
 
 			{/* Features Section */}
-			<Container maxWidth="lg" sx={{ py: 10 }}>
-				<Box sx={{ textAlign: "center", mb: 8 }}>
-					<Typography variant="h3" component="h2" gutterBottom sx={{ fontWeight: 700 }}>
+			<Container maxWidth="lg" sx={styles.featuresSection}>
+				<Box sx={styles.featuresHeader}>
+					<Typography variant="h3" component="h2" gutterBottom sx={styles.featuresTitle}>
 						Everything You Need
 					</Typography>
-					<Typography variant="h6" color="text.secondary" sx={{ maxWidth: 600, mx: "auto" }}>
+					<Typography variant="h6" color="text.secondary" sx={styles.featuresSubtitle}>
 						Powerful features designed to help you and your team stay organized and productive.
 					</Typography>
 				</Box>
@@ -146,22 +125,11 @@ const Landing = () => {
 						<Grid item xs={12} sm={6} md={4} key={index}>
 							<Card
 								elevation={0}
-								sx={{
-									height: "100%",
-									p: 2,
-									border: 1,
-									borderColor: "divider",
-									transition: "all 0.3s",
-									"&:hover": {
-										transform: "translateY(-8px)",
-										boxShadow: 4,
-										borderColor: "primary.main",
-									},
-								}}
+								sx={styles.featureCard}
 							>
 								<CardContent>
-									<Box sx={{ mb: 2 }}>{feature.icon}</Box>
-									<Typography variant="h6" gutterBottom sx={{ fontWeight: 600 }}>
+									<Box sx={styles.featureIconWrapper}>{feature.icon}</Box>
+									<Typography variant="h6" gutterBottom sx={styles.featureTitle}>
 										{feature.title}
 									</Typography>
 									<Typography variant="body2" color="text.secondary">
@@ -175,23 +143,23 @@ const Landing = () => {
 			</Container>
 
 			{/* Stats Section */}
-			<Box sx={{ bgcolor: "primary.main", color: "white", py: 8 }}>
+			<Box sx={styles.statsSection}>
 				<Container maxWidth="lg">
 					<Grid container spacing={4} textAlign="center">
 						<Grid item xs={12} md={4}>
-							<Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+							<Typography variant="h3" sx={styles.statValue}>
 								10K+
 							</Typography>
 							<Typography variant="h6">Active Users</Typography>
 						</Grid>
 						<Grid item xs={12} md={4}>
-							<Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+							<Typography variant="h3" sx={styles.statValue}>
 								50K+
 							</Typography>
 							<Typography variant="h6">Tasks Completed</Typography>
 						</Grid>
 						<Grid item xs={12} md={4}>
-							<Typography variant="h3" sx={{ fontWeight: 700, mb: 1 }}>
+							<Typography variant="h3" sx={styles.statValue}>
 								99.9%
 							</Typography>
 							<Typography variant="h6">Uptime</Typography>
@@ -201,34 +169,21 @@ const Landing = () => {
 			</Box>
 
 			{/* CTA Section */}
-			<Container maxWidth="md" sx={{ py: 10 }}>
+			<Container maxWidth="md" sx={styles.ctaSection}>
 				<Paper
 					elevation={0}
-					sx={{
-						p: 6,
-						textAlign: "center",
-						background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-						color: "white",
-						borderRadius: 3,
-					}}
+					sx={styles.ctaCard}
 				>
-					<Typography variant="h3" gutterBottom sx={{ fontWeight: 700 }}>
+					<Typography variant="h3" gutterBottom sx={styles.ctaTitle}>
 						Ready to Get Started?
 					</Typography>
-					<Typography variant="h6" paragraph sx={{ mb: 4, opacity: 0.9 }}>
+					<Typography variant="h6" paragraph sx={styles.ctaSubtitle}>
 						Join TaskStream today and transform the way you manage tasks.
 					</Typography>
 					<Button
 						variant="contained"
 						size="large"
-						sx={{
-							bgcolor: "white",
-							color: "primary.main",
-							px: 5,
-							py: 2,
-							fontSize: "1.1rem",
-							"&:hover": { bgcolor: "grey.100" },
-						}}
+						sx={styles.ctaButton}
 					>
 						Start Your Free Trial
 					</Button>
@@ -236,11 +191,11 @@ const Landing = () => {
 			</Container>
 
 			{/* Footer */}
-			<Box sx={{ bgcolor: "grey.900", color: "white", py: 4 }}>
+			<Box sx={styles.footer}>
 				<Container maxWidth="lg">
 					<Grid container spacing={4}>
 						<Grid item xs={12} md={4}>
-							<Typography variant="h6" gutterBottom sx={{ fontWeight: 700 }}>
+							<Typography variant="h6" gutterBottom sx={styles.footerBrand}>
 								TaskStream
 							</Typography>
 							<Typography variant="body2" color="grey.400">
@@ -252,13 +207,13 @@ const Landing = () => {
 								Quick Links
 							</Typography>
 							<Stack spacing={1}>
-								<Typography variant="body2" color="grey.400" sx={{ cursor: "pointer" }}>
+								<Typography variant="body2" color="grey.400" sx={styles.footerLink}>
 									Features
 								</Typography>
-								<Typography variant="body2" color="grey.400" sx={{ cursor: "pointer" }}>
+								<Typography variant="body2" color="grey.400" sx={styles.footerLink}>
 									Pricing
 								</Typography>
-								<Typography variant="body2" color="grey.400" sx={{ cursor: "pointer" }}>
+								<Typography variant="body2" color="grey.400" sx={styles.footerLink}>
 									Documentation
 								</Typography>
 							</Stack>
@@ -272,7 +227,7 @@ const Landing = () => {
 							</Typography>
 						</Grid>
 					</Grid>
-					<Box sx={{ mt: 4, pt: 3, borderTop: 1, borderColor: "grey.800", textAlign: "center" }}>
+					<Box sx={styles.footerBottom}>
 						<Typography variant="body2" color="grey.500">
 							© 2024 TaskStream. All rights reserved.
 						</Typography>

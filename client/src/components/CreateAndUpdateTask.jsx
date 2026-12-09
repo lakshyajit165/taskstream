@@ -22,6 +22,7 @@ import {
 	Collapse,
 	CircularProgress,
 	Tooltip,
+	Paper,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import CloseIcon from "@mui/icons-material/Close";
@@ -32,6 +33,7 @@ import { createTask, updateTask } from "../api/task/tasks";
 import { ToastContext } from "../context/ToastContext";
 import { searchUsers } from "../api/user/users";
 import CodeIcon from "@mui/icons-material/Code";
+import { styles } from "./styles/CreateAndUpdateTask.styles";
 
 const CreateAndUpdateTask = (props) => {
 	const { open, onClose, projectId, projectName, projectDueDate, taskState, onTaskSave, task, mode } = props.config;
@@ -184,36 +186,27 @@ const CreateAndUpdateTask = (props) => {
 			fullScreen
 			open={open}
 			onClose={onClose}
-			slotProps={{
-				paper: {
-					sx: {
-						display: "flex",
-						flexDirection: "column",
-						minHeight: 0,
-						overflow: "hidden",
-					},
-				},
-			}}
+			slotProps={styles.dialogSlotProps}
 		>
-			<AppBar elevation={0} sx={{ position: "relative", flexShrink: 0, borderBottom: 1, borderColor: "divider" }}>
-				<Toolbar sx={{ minHeight: { xs: 60, sm: 68 }, px: { xs: 1.5, sm: 3 } }}>
+			<AppBar elevation={0} sx={styles.appBar}>
+				<Toolbar sx={styles.toolbar}>
 					<IconButton edge="start" color="inherit" onClick={onClose} aria-label="close">
 						<CloseIcon />
 					</IconButton>
-					<Box sx={{ ml: 1.5, flex: 1, minWidth: 0 }}>
-						<Typography variant="h6" component="div" sx={{ fontWeight: 700, lineHeight: 1.2 }}>{appBarTitle}</Typography>
-						<Typography variant="caption" sx={{ opacity: 0.78, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{projectName || "Project task"}</Typography>
+					<Box sx={styles.titleWrap}>
+						<Typography variant="h6" component="div" sx={styles.appBarTitle}>{appBarTitle}</Typography>
+						<Typography variant="caption" sx={styles.appBarSubtitle}>{projectName || "Project task"}</Typography>
 					</Box>
 					<Button
 						autoFocus
 						color="inherit"
 						onClick={submitTask}
 						disabled={loading} // <--- DISABLE WHILE LOADING
-						sx={{ minWidth: 64, fontWeight: 600 }}
+						sx={styles.saveButton}
 					>
 						{loading ? ( // <--- CONDITIONAL CONTENT
-							<Box sx={{ display: "flex", alignItems: "center" }}>
-								<CircularProgress size={20} color="inherit" sx={{ mr: 1 }} />
+							<Box sx={styles.savingContent}>
+								<CircularProgress size={20} color="inherit" sx={styles.savingSpinner} />
 								Saving...
 							</Box>
 						) : (
@@ -222,41 +215,31 @@ const CreateAndUpdateTask = (props) => {
 					</Button>
 				</Toolbar>
 			</AppBar>
-			<Box
-				sx={{
-					flex: "1 1 0%",
-					minHeight: 0,
-					overflowY: "auto",
-					overflowX: "hidden",
-					overscrollBehaviorY: "contain",
-					WebkitOverflowScrolling: "touch",
-					bgcolor: "background.default",
-				}}
-			>
-			<Container maxWidth={false} sx={{ width: "100%", maxWidth: { xs: "100%", sm: "800px" }, pt: { xs: 3, sm: 4 }, pb: { xs: 2, sm: 3 }, boxSizing: "border-box" }}>
+			<Box sx={styles.scrollArea}>
+			<Container maxWidth={false} sx={styles.container}>
 				<form onSubmit={submitTask}>
-					<Box>
+					<Paper elevation={0} sx={styles.paper}>
 					{/* Title */}
-					<Box sx={{ position: "relative" }}>
+					<Box sx={styles.fieldWrap}>
 						<TextField fullWidth label="Task title" name="title" value={taskPayload.title} onChange={handleInputChange} error={!!errors.title} />
-						<Collapse in={!!errors.title} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-							<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.title}</FormHelperText>
+						<Collapse in={!!errors.title} sx={styles.errorCollapse}>
+							<FormHelperText error sx={styles.helperText}>{errors.title}</FormHelperText>
 						</Collapse>
 					</Box>
 					{/* Markdown-enabled Description */}
-					<Box sx={{ mt: { xs: 2.5, sm: 3 }, mb: 0.25, minWidth: 0 }}>
-						<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, gap: 1, flexWrap: "wrap", mb: 1 }}>
+					<Box sx={styles.descriptionSection}>
+						<Box sx={styles.descriptionHeader}>
 							<Box>
-								<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Description</Typography>
+								<Typography variant="subtitle1" sx={styles.descriptionTitle}>Description</Typography>
 							</Box>
-							<Tabs value={tab} onChange={(e, newValue) => setTab(newValue)} sx={{ minHeight: 36, "& .MuiTabs-indicator": { height: 2, borderRadius: 1 }, "& .MuiTab-root": { minHeight: 36, minWidth: 64, px: 1, color: "text.secondary", textTransform: "none" }, "& .MuiTab-root.Mui-selected": { color: "primary.main", fontWeight: 600 } }}>
+							<Tabs value={tab} onChange={(e, newValue) => setTab(newValue)} sx={styles.tabs}>
 								<Tab value="write" label="Write" />
 								<Tab value="preview" label="Preview" />
 							</Tabs>
 						</Box>
 						{tab === "write" ? (
 							<>
-								<Box sx={{ position: "relative", mb: 2.5 }}>
+								<Box sx={styles.descriptionFieldWrap}>
 								<TextField
 									label="Task description"
 									name="description"
@@ -267,12 +250,12 @@ const CreateAndUpdateTask = (props) => {
 									onChange={handleInputChange}
 									error={!!errors.description}
 								/>
-								<Box sx={{ position: "absolute", top: "calc(100% + 2px)", left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
-									<Collapse in={!!errors.description} sx={{ flex: 1, minWidth: 0 }}>
-										<FormHelperText error sx={{ m: 0, lineHeight: "14px" }}>{errors.description}</FormHelperText>
+								<Box sx={styles.descriptionFooter}>
+									<Collapse in={!!errors.description} sx={styles.descriptionErrorCollapse}>
+										<FormHelperText error sx={styles.descriptionHelperText}>{errors.description}</FormHelperText>
 									</Collapse>
-									<Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary", flexShrink: 0 }}>
-										<CodeIcon sx={{ fontSize: 17 }} />
+									<Box sx={styles.markdownHintInline}>
+										<CodeIcon sx={styles.markdownIcon} />
 										<Typography variant="caption">Markdown is enabled</Typography>
 									</Box>
 								</Box>
@@ -280,33 +263,21 @@ const CreateAndUpdateTask = (props) => {
 							</>
 						) : (
 							<>
-								<Box
-									sx={(theme) => ({
-										border: `1px solid ${theme.palette.divider}`,
-										borderRadius: 1,
-										p: 2,
-										minHeight: 184,
-										maxHeight: 320,
-										overflowY: "auto",
-										overflowWrap: "anywhere",
-										"& img": { maxWidth: "100%", height: "auto" },
-										color: theme.palette.text.primary,
-									})}
-								>
+								<Box sx={styles.preview}>
 									<ReactMarkdown>{taskPayload.description || "Nothing to preview"}</ReactMarkdown>
 								</Box>
-								<Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
-									<Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary" }}>
-										<CodeIcon sx={{ fontSize: 17 }} />
+								<Box sx={styles.previewHintRow}>
+									<Box sx={styles.markdownHint}>
+										<CodeIcon sx={styles.markdownIcon} />
 										<Typography variant="caption">Markdown is enabled</Typography>
 									</Box>
 								</Box>
 							</>
 						)}
 					</Box>
-					<Typography variant="subtitle2" color="text.secondary" sx={{ mt: { xs: 2.5, sm: 3 }, mb: 1, fontWeight: 600 }}>Planning and assignment</Typography>
-					<Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, rowGap: 2.5, columnGap: { xs: 0, sm: 2 }, alignItems: "start" }}>
-					<Box sx={{ minWidth: 0, position: "relative" }}>
+					<Typography variant="subtitle2" color="text.secondary" sx={styles.sectionTitle}>Planning and assignment</Typography>
+					<Box sx={styles.grid}>
+					<Box sx={styles.gridCell}>
 					{/* Due date */}
 					<DatePicker
 						label="Due Date"
@@ -345,15 +316,15 @@ const CreateAndUpdateTask = (props) => {
 							},
 						}}
 					/>
-					<Collapse in={!!errors.dueDate} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-						<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.dueDate}</FormHelperText>
+					<Collapse in={!!errors.dueDate} sx={styles.errorCollapse}>
+						<FormHelperText error sx={styles.helperText}>{errors.dueDate}</FormHelperText>
 					</Collapse>
 					</Box>
-					<Box sx={{ minWidth: 0, position: "relative" }}>
+					<Box sx={styles.gridCell}>
 					{/* State (read-only) */}
 					<TextField fullWidth label="State" value={taskState || ""} readOnly />
 					</Box>
-					<Box sx={{ minWidth: 0, position: "relative" }}>
+					<Box sx={styles.gridCell}>
 					{/* Priority */}
 					<FormControl fullWidth error={!!errors.priority}>
 						<InputLabel>Priority</InputLabel>
@@ -363,11 +334,11 @@ const CreateAndUpdateTask = (props) => {
 							<MenuItem value="HIGH">High</MenuItem>
 						</Select>
 					</FormControl>
-					<Collapse in={!!errors.priority} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-						<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.priority}</FormHelperText>
+					<Collapse in={!!errors.priority} sx={styles.errorCollapse}>
+						<FormHelperText error sx={styles.helperText}>{errors.priority}</FormHelperText>
 					</Collapse>
 					</Box>
-					<Box sx={{ minWidth: 0, position: "relative" }}>
+					<Box sx={styles.gridCell}>
 					{/* Type */}
 					<FormControl fullWidth error={!!errors.type}>
 						<InputLabel>Type</InputLabel>
@@ -379,11 +350,11 @@ const CreateAndUpdateTask = (props) => {
 							<MenuItem value="FORWARDPORT">ForwardPort</MenuItem>
 						</Select>
 					</FormControl>
-					<Collapse in={!!errors.type} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-						<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.type}</FormHelperText>
+					<Collapse in={!!errors.type} sx={styles.errorCollapse}>
+						<FormHelperText error sx={styles.helperText}>{errors.type}</FormHelperText>
 					</Collapse>
 					</Box>
-					<Box sx={{ minWidth: 0, position: "relative" }}>
+					<Box sx={styles.gridCell}>
 					{/* Assigned to */}
 					<Autocomplete
 						fullWidth
@@ -417,7 +388,7 @@ const CreateAndUpdateTask = (props) => {
 								searchUsersByName(newInputValue);
 							}
 						}}
-						sx={{ minWidth: 0 }}
+						sx={styles.autocomplete}
 						renderInput={(params) => (
 							<TextField
 								{...params}
@@ -439,11 +410,11 @@ const CreateAndUpdateTask = (props) => {
 							/>
 						)}
 					/>
-					<Collapse in={!!errors.assignedTo} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-						<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.assignedTo}</FormHelperText>
+					<Collapse in={!!errors.assignedTo} sx={styles.errorCollapse}>
+						<FormHelperText error sx={styles.helperText}>{errors.assignedTo}</FormHelperText>
 					</Collapse>
 					</Box>
-					<Box sx={{ minWidth: 0, position: "relative" }}>
+					<Box sx={styles.gridCell}>
 					{/* Target Version */}
 					<TextField
 						fullWidth
@@ -454,19 +425,19 @@ const CreateAndUpdateTask = (props) => {
 						error={!!errors.targetVersion}
 						margin="none"
 					/>
-					<Collapse in={!!errors.targetVersion} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-						<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.targetVersion}</FormHelperText>
+					<Collapse in={!!errors.targetVersion} sx={styles.errorCollapse}>
+						<FormHelperText error sx={styles.helperText}>{errors.targetVersion}</FormHelperText>
 					</Collapse>
 					</Box>
 					</Box>
 					{/* Restricted Edit */}
-					<Box sx={{ display: "flex", alignItems: "center", mt: 2.5 }}>
+					<Box sx={styles.restrictedRow}>
 						<FormControlLabel control={<Checkbox checked={taskPayload.restrictedEdit} onChange={handleRestrictedEditChange} name="restrictedEdit" />} label="Restricted Edit" />
-						<Tooltip title={<Typography sx={{ fontSize: "14px" }}>If checked, only task owners can modify this task.</Typography>} arrow>
-							<InfoIcon color="action" sx={{ fontSize: 25 }} />
+						<Tooltip title={<Typography sx={styles.tooltipText}>If checked, only task owners can modify this task.</Typography>} arrow>
+							<InfoIcon color="action" sx={styles.infoIcon} />
 						</Tooltip>
 					</Box>
-					</Box>
+					</Paper>
 				</form>
 			</Container>
 			</Box>

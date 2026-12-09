@@ -32,7 +32,7 @@ const ThemeSettings = () => {
 	);
 
 	return (
-		<Box sx={{ my: 2 }}>
+		<Box>
 			<Typography variant="h6" component="h2" gutterBottom>
 				Theme
 			</Typography>

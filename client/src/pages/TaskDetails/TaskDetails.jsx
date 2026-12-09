@@ -15,19 +15,23 @@ import {
 	DialogContent,
 	DialogContentText,
 	DialogActions,
-	Divider, // Added Divider for visual separation
-	Grid, // Added Grid for layout
+	Divider,
+	Paper,
 } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import { ToastContext } from "../../context/ToastContext";
 import { deleteTask, getTaskById } from "../../api/task/tasks";
 import CreateAndUpdateTask from "../../components/CreateAndUpdateTask";
+import PageLayout from "../../components/layout/PageLayout";
+import TaskStatus from "../../components/TaskStatus";
+import { dueDateStat } from "../../utils/dateUtils";
 import resourceNotFoundLightTheme from "../../assets/resource_not_found_light_theme.png";
 import resourceNotFoundDarkTheme from "../../assets/resource_not_foun_dark_theme.png";
 import { CustomThemeContext } from "../../context/CustomThemeContext";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
+import { styles } from "../../components/styles/TaskDetails.styles";
 
 // Helper function to capitalize and format enums
 const formatEnum = (value) => {
@@ -135,17 +139,8 @@ const TaskDetails = () => {
 	if (taskDetailsLoading) {
 		// 1. Correct the condition
 		return (
-			<Container sx={{ maxWidth: { xs: 400, sm: 600 } }}>
-				<Box
-					sx={{
-						display: "flex",
-						flexDirection: "row", // Keep for explicit clarity, though default
-						alignItems: "center", // Vertically center the items
-						justifyContent: "center", // Center the whole box in the container
-						gap: 2, // Add some space between spinner and text
-						mt: 4,
-					}}
-				>
+			<Container sx={styles.loadingContainer}>
+				<Box sx={styles.loading}>
 					<CircularProgress size={24} />
 					<Typography variant="body1" color="text.secondary" display="block">
 						Loading task...
@@ -157,32 +152,13 @@ const TaskDetails = () => {
 
 	if (!taskDetailsLoading && !task) {
 		return (
-			<Box
-				sx={{
-					// 1. Enable Flexbox for alignment
-					display: "flex",
-					// 2. Set direction to column so items stack vertically
-					flexDirection: "column",
-					// 3. Vertically center the content
-					justifyContent: "center",
-					// 4. Horizontally center the content (for the Typography and image)
-					alignItems: "center",
-					// 5. Ensure the box takes up the full viewport height minus any header/footer
-					//    (or 100% of its parent container, e.g., the DrawerMenu content area)
-					minHeight: "50vh", // Adjust this value (e.g., 100vh, 80vh) based on your layout needs
-
-					// Remove the redundant my: 4 style as centering handles the placement
-				}}
-			>
+			<Box sx={styles.notFound}>
 				<img
 					src={mode === "light" ? resourceNotFoundLightTheme : resourceNotFoundDarkTheme}
 					alt="Page not found illustration" // Improved alt text
-					style={{
-						maxWidth: "300px",
-						marginBottom: "5px",
-					}}
+					style={styles.notFoundImg}
 				/>
-				<Typography variant="body1" color="text.secondary" sx={{ textAlign: "center" }}>
+				<Typography variant="body1" color="text.secondary" sx={styles.notFoundText}>
 					Task not found
 				</Typography>
 			</Box>
@@ -191,56 +167,46 @@ const TaskDetails = () => {
 
 	// A small helper component for displaying labeled data
 	const DetailItem = ({ label, value }) => (
-		<Box sx={{ mb: 1.5 }}>
-			<Typography variant="caption" color="text.secondary" display="block" sx={{ fontWeight: "bold" }}>
+		<Box sx={styles.detailItem}>
+			<Typography variant="caption" color="text.secondary" display="block" sx={styles.detailLabel}>
 				{label}
 			</Typography>
-			<Typography variant="body1" sx={{ maxWidth: "150px" }}>
+			<Typography variant="body1" sx={styles.detailValue}>
 				{value}
 			</Typography>
 		</Box>
 	);
 
+	const taskMeta = (
+		<Stack direction="row" sx={styles.metaStack}>
+			<Box sx={styles.statusBadge}>
+				<TaskStatus state={task.state} />
+			</Box>
+			<Chip size="small" label={`Priority: ${formatEnum(task.priority)}`} color={getPriorityColor(task.priority)} sx={styles.chip} />
+			<Chip size="small" label={`Type: ${formatEnum(task.type)}`} sx={styles.brandChip} />
+			{task.targetVersion && <Chip size="small" label={`Version: ${task.targetVersion}`} sx={styles.brandChip} />}
+		</Stack>
+	);
+
 	return (
-		<Container sx={{ maxWidth: { xs: 400, sm: 800 } }}>
-			<Box sx={{ my: 2 }}>
-				{/* Header and Title */}
-				<Typography variant="h5" component="h1" gutterBottom>
-					{task.title}
-				</Typography>
-
-				{/* Status Chips */}
-				<Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", mt: 2, mb: 2, gap: 1 }}>
-					<Chip size="small" label={formatEnum(task.state)} color="primary" variant="filled" sx={{ textTransform: "capitalize", borderRadius: "5px" }} />
-					<Chip
-						size="small"
-						label={`Priority: ${formatEnum(task.priority)}`}
-						color={getPriorityColor(task.priority)}
-						variant="outlined"
-						sx={{ textTransform: "capitalize", borderRadius: "5px" }}
-					/>
-					<Chip size="small" label={`Type: ${formatEnum(task.type)}`} color="info" variant="outlined" sx={{ textTransform: "capitalize", borderRadius: "5px" }} />
-					{task.targetVersion && <Chip size="small" label={`Version: ${task.targetVersion}`} color="default" variant="outlined" sx={{ borderRadius: "5px" }} />}
-				</Stack>
-
-				<Divider sx={{ my: 1 }} />
-
+		<PageLayout title={task.title} subtitle={task.projectName ? `Part of ${task.projectName}` : undefined} meta={taskMeta} stat={dueDateStat(task.dueDate, "task")} maxWidth={900}>
+			<Paper elevation={0} sx={styles.paper}>
 				{/* Task Description */}
-				<Box sx={{ mb: 2 }}>
-					<Typography variant="h6" component="h2" gutterBottom sx={{ fontWeight: 500 }}>
+				<Box sx={styles.description}>
+					<Typography variant="h6" component="h2" gutterBottom sx={styles.sectionTitle}>
 						Description
 					</Typography>
 					<ReactMarkdown>{task.description}</ReactMarkdown>
 				</Box>
 
-				<Divider sx={{ my: 1 }} />
+				<Divider sx={styles.divider} />
 
-				<Grid container spacing={4} sx={{ display: "flex", justifyContent: "flex-start", mb: 2 }}>
+				<Box sx={styles.columns}>
 					{/* Column 1: Core Dates & Assignment */}
-					<Grid>
-						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
+					<Box sx={styles.column}>
+						<Box sx={styles.columnHeader}>
 							<AssignmentOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 400, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={styles.columnTitle}>
 								Audit Trail
 							</Typography>
 						</Box>
@@ -248,38 +214,37 @@ const TaskDetails = () => {
 						<DetailItem label="Last Updated By" value={task.updatedByName || "N/A"} />
 						<DetailItem label="Created At" value={task.createdAt ? formatDate(task.createdAt) : "N/A"} />
 						<DetailItem label="Last Updated At" value={task.updatedAt ? formatDate(task.updatedAt) : "N/A"} />
-					</Grid>
+					</Box>
 					{/* Column 2: Project Context */}
-					<Grid>
-						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
+					<Box sx={styles.column}>
+						<Box sx={styles.columnHeader}>
 							<ArticleOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 400, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={styles.columnTitle}>
 								Project Context
 							</Typography>
 						</Box>
 						<DetailItem label="Project Name" value={task.projectName || "N/A"} />
 						<DetailItem label="Project Due Date" value={task.projectDueDate ? formatDate(task.projectDueDate) : "Not Set"} />
-					</Grid>
+					</Box>
 
-					{/* Column 3: Audit Trail */}
-
-					<Grid>
-						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
+					{/* Column 3: Dates & Assignment */}
+					<Box sx={styles.column}>
+						<Box sx={styles.columnHeader}>
 							<CalendarTodayOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 400, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={styles.columnTitle}>
 								Dates & Assignment
 							</Typography>
 						</Box>
 						<DetailItem label="Task Due Date" value={task.dueDate ? formatDate(task.dueDate) : "Not Set"} />
 						<DetailItem label="Assigned To" value={task.assignedToName || "Unassigned"} />
 						<DetailItem label="Restricted Edit" value={task.restrictedEdit ? "Yes" : "No"} />
-					</Grid>
-				</Grid>
+					</Box>
+				</Box>
 
-				{/* <Divider sx={{ my: 2 }} /> */}
+				{/* <Divider sx={styles.divider} /> */}
 
 				{/* Action Buttons */}
-				<Box sx={{ display: "flex", gap: 2 }}>
+				<Box sx={styles.actions}>
 					<Button variant="contained" color="primary" onClick={() => setOpenCreateAndUpdateTaskDialog(true)}>
 						Update
 					</Button>
@@ -294,23 +259,14 @@ const TaskDetails = () => {
 					onClose={() => setDeleteTaskDialogOpen(false)}
 					aria-labelledby="delete-task-dialog-title"
 					aria-describedby="delete-task-dialog-description"
-					sx={{
-						"& .MuiPaper-root": {
-							minWidth: "350px",
-						},
-					}}
+					sx={styles.dialog}
 				>
 					<DialogTitle id="delete-task-dialog-title">{"Delete Task"}</DialogTitle>
 					<DialogContent>
 						<DialogContentText id="delete-task-dialog-description">Are you sure you want to delete this task?</DialogContentText>
 					</DialogContent>
 
-					<DialogActions
-						sx={{
-							justifyContent: "flex-start",
-							padding: "22px",
-						}}
-					>
+					<DialogActions sx={styles.dialogActions}>
 						<Button variant="contained" onClick={handleDeleteTask} disabled={deleteTaskLoading}>
 							{deleteTaskLoading ? "Deleting task..." : "Yes"}
 						</Button>
@@ -319,9 +275,9 @@ const TaskDetails = () => {
 						</Button>
 					</DialogActions>
 				</Dialog>
-			</Box>
+			</Paper>
 			{openCreateAndUpdateTaskDialog && <CreateAndUpdateTask config={createAndUpdateTaskProps} />}
-		</Container>
+		</PageLayout>
 	);
 };
 

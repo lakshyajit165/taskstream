@@ -8,6 +8,8 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import InfoIcon from "@mui/icons-material/Info";
 
+import { styles } from "./styles/Toast.styles";
+
 const maxMessageLength = 100;
 function SlideTransition(props) {
 	return <Slide {...props} direction="up" />;
@@ -35,12 +37,12 @@ const Toast = ({ open, onClose, severity = "info", message }) => {
 	const getIcon = () => {
 		switch (severity) {
 			case "success":
-				return <CheckCircleIcon fontSize="small" sx={{ mr: 1, color: "success.main" }} />;
+				return <CheckCircleIcon fontSize="small" sx={styles.icon("success.main")} />;
 			case "error":
-				return <CancelIcon fontSize="small" sx={{ mr: 1, color: "error.main" }} />;
+				return <CancelIcon fontSize="small" sx={styles.icon("error.main")} />;
 			case "info":
 			default:
-				return <InfoIcon fontSize="small" sx={{ mr: 1, color: "info.main" }} />;
+				return <InfoIcon fontSize="small" sx={styles.icon("info.main")} />;
 		}
 	};
 
@@ -51,9 +53,9 @@ const Toast = ({ open, onClose, severity = "info", message }) => {
 			onClose={onClose}
 			anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
 			message={
-				<Box sx={{ display: "flex", alignItems: "center", minWidth: 0, gap: 1 }}>
+				<Box sx={styles.message}>
 					{getIcon()}
-					<Box component="span" sx={{ minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere" }}>
+					<Box component="span" sx={styles.messageText}>
 						{truncate(fullMessage)}
 					</Box>
 				</Box>
@@ -63,30 +65,7 @@ const Toast = ({ open, onClose, severity = "info", message }) => {
 			slotProps={{
 				// Target the internal SnackbarContent root element
 				content: {
-					sx: {
-						// Apply fixed width (or minWidth/maxWidth range)
-						width: {
-							xs: "calc(100vw - 32px)",
-							sm: "400px",
-						},
-						maxWidth: "calc(100vw - 32px)",
-						boxSizing: "border-box",
-						display: "flex",
-						flexWrap: "nowrap",
-						alignItems: "center",
-						"& .MuiSnackbarContent-message": {
-							flex: "1 1 0%",
-							minWidth: 0,
-							padding: "8px 0",
-						},
-						"& .MuiSnackbarContent-action": {
-							display: "flex",
-							alignItems: "center",
-							alignSelf: "center",
-							flex: "0 0 auto",
-							marginLeft: 1,
-						},
-					},
+					sx: styles.content,
 				},
 			}}
 		/>

@@ -1,7 +1,7 @@
 // src/pages/ProjectDetails.jsx
 import React, { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Container, Box, Typography, CircularProgress, Button, Chip, Stack, Alert, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from "@mui/material";
+import { Container, Box, Typography, CircularProgress, Button, Chip, Stack, Paper, Divider, Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions } from "@mui/material";
 import ReactMarkdown from "react-markdown";
 import { ToastContext } from "../../context/ToastContext";
 import { deleteProject, getProjectById } from "../../api/project/projects";
@@ -9,6 +9,9 @@ import resourceNotFoundLightTheme from "../../assets/resource_not_found_light_th
 import resourceNotFoundDarkTheme from "../../assets/resource_not_foun_dark_theme.png";
 import { CustomThemeContext } from "../../context/CustomThemeContext";
 import { markdownComponents } from "../../components/markdownComponents";
+import PageLayout from "../../components/layout/PageLayout";
+import { dueDateStat } from "../../utils/dateUtils";
+import { styles } from "../../components/styles/ProjectDetails.styles";
 
 const ProjectDetails = () => {
 	const { mode } = useContext(CustomThemeContext);
@@ -54,8 +57,8 @@ const ProjectDetails = () => {
 
 	if (projectDetailsLoading) {
 		return (
-			<Container sx={{ maxWidth: { xs: 400, sm: 600 } }}>
-				<Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
+			<Container sx={styles.loadingContainer}>
+				<Box sx={styles.loading}>
 					<CircularProgress />
 				</Box>
 			</Container>
@@ -64,101 +67,49 @@ const ProjectDetails = () => {
 
 	if (!project) {
 		return (
-			<Box
-				sx={{
-					// 1. Enable Flexbox for alignment
-					display: "flex",
-					// 2. Set direction to column so items stack vertically
-					flexDirection: "column",
-					// 3. Vertically center the content
-					justifyContent: "center",
-					// 4. Horizontally center the content (for the Typography and image)
-					alignItems: "center",
-					// 5. Ensure the box takes up the full viewport height minus any header/footer
-					//    (or 100% of its parent container, e.g., the DrawerMenu content area)
-					minHeight: "50vh", // Adjust this value (e.g., 100vh, 80vh) based on your layout needs
-
-					// Remove the redundant my: 4 style as centering handles the placement
-				}}
-			>
+			<Box sx={styles.notFound}>
 				<img
 					src={mode === "light" ? resourceNotFoundLightTheme : resourceNotFoundDarkTheme}
 					alt="Page not found illustration" // Improved alt text
-					style={{
-						maxWidth: "300px",
-						marginBottom: "5px",
-					}}
+					style={styles.notFoundImg}
 				/>
-				<Typography variant="body1" color="text.secondary" sx={{ textAlign: "center" }}>
+				<Typography variant="body1" color="text.secondary" sx={styles.notFoundText}>
 					Project not found
 				</Typography>
 			</Box>
 		);
 	}
 
+	const tagChips =
+		project.tags && project.tags.length > 0 ? (
+			<Stack direction="row" sx={styles.tagList}>
+				{project.tags.map((tag, index) => (
+					<Chip key={index} label={tag} size="small" sx={styles.tagChip} />
+				))}
+			</Stack>
+		) : undefined;
+
 	return (
-		<Container sx={{ maxWidth: { xs: 400, sm: 800 } }}>
-			<Box sx={{ my: 4 }}>
-				{/* Title */}
-				<Typography variant="h5" component="h1" gutterBottom>
-					{project.title}
+		<PageLayout title={project.title} meta={tagChips} stat={dueDateStat(project.dueDate, "project")} maxWidth={900}>
+			<Paper elevation={0} sx={styles.paper}>
+				<Typography variant="overline" color="text.secondary" sx={styles.descriptionLabel}>
+					Description
 				</Typography>
-
-				{/* Tags */}
-				{project.tags && project.tags.length > 0 && (
-					<Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", mb: 1, gap: 1 }}>
-						{project.tags.map((tag, index) => (
-							<Chip key={index} label={tag} color="info" variant="outlined" size="small" style={{ borderRadius: "5px" }} />
-						))}
-					</Stack>
-				)}
-
 				{/* Description (Markdown, no border) */}
-				<Box
-					sx={{
-						mb: 3,
-						// --- General Markdown Styling Fixes ---
-						"& *": {
-							// Ensure all content wraps properly
-							wordBreak: "break-word",
-							overflowWrap: "break-word",
-						},
-						"& ul, & ol": {
-							ml: 0,
-							paddingLeft: "20px",
-						},
-						"& img": {
-							// Make images responsive
-							maxWidth: "100%",
-							height: "auto",
-							display: "block",
-						},
-						// --- FIX FOR LINKS (<a> tags) ---
-						"& a": {
-							textDecoration: "none",
-							// Use primary color for visibility on a detail page
-							color: (theme) => theme.palette.primary.main,
-							cursor: "pointer",
-						},
-						// Ensure no underline appears on hover/focus/visited/active
-						"& a:hover, & a:focus, & a:visited, & a:active": {
-							textDecoration: "none",
-							color: (theme) => theme.palette.primary.main, // Slightly darker on hover
-						},
-						// --- END FIX ---
-					}}
-				>
+				<Box sx={styles.description}>
 					<ReactMarkdown components={markdownComponents}>{project.description}</ReactMarkdown>
 				</Box>
 
+				<Divider sx={styles.divider} />
+
 				{/* Due Date */}
-				<Typography variant="body1" sx={{ mb: 2 }}>
+				<Typography variant="body1" sx={styles.dueDate}>
 					<strong>Due Date:</strong> {new Date(project.dueDate).toLocaleDateString()}
 				</Typography>
 
 				{/* Buttons */}
 				{project && project.additionalParams && project.additionalParams.isEditable ? (
-					<Box sx={{ display: "flex", gap: 2 }}>
+					<Box sx={styles.actions}>
 						<Button variant="contained" color="primary" onClick={() => navigate(`/projects/edit/${project.id}`)}>
 							Update
 						</Button>
@@ -175,11 +126,7 @@ const ProjectDetails = () => {
 					onClose={() => setDeleteProjectDialogOpen(false)}
 					aria-labelledby="delete-project-dialog-title"
 					aria-describedby="delete-project-dialog-description"
-					sx={{
-						"& .MuiPaper-root": {
-							minWidth: "350px",
-						},
-					}}
+					sx={styles.dialog}
 					maxWidth="sm"
 				>
 					<DialogTitle id="delete-project-dialog-title">{"Delete Project"}</DialogTitle>
@@ -188,12 +135,7 @@ const ProjectDetails = () => {
 							Deleting this project will permanently delete all linked tasks. Are you sure you wish to delete this project?
 						</DialogContentText>
 					</DialogContent>
-					<DialogActions
-						sx={{
-							justifyContent: "flex-start",
-							padding: "22px",
-						}}
-					>
+					<DialogActions sx={styles.dialogActions}>
 						<Button variant="contained" onClick={handleDeleteProject} loading={deleteProjectLoading} loadingIndicator="Deleting project...">
 							Yes
 						</Button>
@@ -202,8 +144,8 @@ const ProjectDetails = () => {
 						</Button>
 					</DialogActions>
 				</Dialog>
-			</Box>
-		</Container>
+			</Paper>
+		</PageLayout>
 	);
 };
 

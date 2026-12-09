@@ -31,6 +31,8 @@ import { saveOAuthCreds, getOAuthProvider, disableOAuthCreds } from "../api/auth
 
 import { validateOAuthSetupPayload } from "../api/utils/formValidation";
 
+import { styles } from "./styles/OAuthSettings.styles";
+
 const OAUTH_PROVIDERS = {
 	GITHUB: {
 		label: "GitHub",
@@ -48,61 +50,7 @@ const OAUTH_PROVIDERS = {
 	},
 };
 
-const IOSSwitch = styled((props) => <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />)(({ theme }) => ({
-	width: 42,
-	height: 26,
-	padding: 0,
-
-	"& .MuiSwitch-switchBase": {
-		padding: 0,
-		margin: 2,
-		transitionDuration: "300ms",
-
-		"&.Mui-checked": {
-			transform: "translateX(16px)",
-			color: "#fff",
-
-			"& + .MuiSwitch-track": {
-				backgroundColor: theme.palette.primary.main,
-				opacity: 1,
-				border: 0,
-			},
-
-			"&.Mui-disabled + .MuiSwitch-track": {
-				opacity: 0.5,
-			},
-		},
-
-		"&.Mui-focusVisible .MuiSwitch-thumb": {
-			color: theme.palette.primary.main,
-			border: "6px solid #fff",
-		},
-
-		"&.Mui-disabled .MuiSwitch-thumb": {
-			color: theme.palette.grey[300],
-		},
-
-		"&.Mui-disabled + .MuiSwitch-track": {
-			backgroundColor: theme.palette.grey[400],
-			opacity: 0.7,
-		},
-	},
-
-	"& .MuiSwitch-thumb": {
-		boxSizing: "border-box",
-		width: 22,
-		height: 22,
-	},
-
-	"& .MuiSwitch-track": {
-		borderRadius: 26 / 2,
-		backgroundColor: theme.palette.grey[400],
-		opacity: 1,
-		transition: theme.transitions.create(["background-color"], {
-			duration: 500,
-		}),
-	},
-}));
+const IOSSwitch = styled((props) => <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />)(({ theme }) => styles.iosSwitch(theme));
 
 const OAuthSettings = () => {
 	const { showToast } = useContext(ToastContext);
@@ -360,17 +308,23 @@ const OAuthSettings = () => {
 	const selectedProvider = OAUTH_PROVIDERS[oauthProvider];
 
 	return (
-		<Box sx={{ my: 4 }}>
-			<Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-				<Typography variant="h6" component="h2">
-					Enable OAuth
-				</Typography>
+		<Box>
+			{/* Header: what this card does + master switch */}
+			<Box sx={styles.header}>
+				<Box sx={styles.headerText}>
+					<Typography variant="h6" component="h2">
+						Enable OAuth
+					</Typography>
+					<Typography variant="body2" color="text.secondary" sx={styles.headerSubtitle}>
+						Let people sign in to TaskStream with GitHub or GitLab.
+					</Typography>
+				</Box>
 
-				{!oAuthProviderLoading && <FormControlLabel control={<IOSSwitch checked={oauthEnabled} onChange={handleOAuthToggle} />} sx={{ mr: 0 }} />}
+				{!oAuthProviderLoading && <FormControlLabel control={<IOSSwitch checked={oauthEnabled} onChange={handleOAuthToggle} />} sx={styles.masterSwitch} />}
 			</Box>
 
 			{oAuthProviderLoading ? (
-				<Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 3 }}>
+				<Stack direction="row" spacing={1.5} alignItems="center" sx={styles.loading}>
 					<CircularProgress size={22} />
 
 					<Typography variant="body2" color="text.secondary">
@@ -380,96 +334,103 @@ const OAuthSettings = () => {
 			) : (
 				<>
 					{oauthEnabled && (
-						<Stack spacing={3} sx={{ mt: 3 }}>
-							{/* OAuth Provider */}
-							<Box>
-								<Typography variant="subtitle2" sx={{ mb: 1 }}>
-									OAuth Provider
-								</Typography>
+						<>
+							<Divider sx={styles.divider} />
 
-								<ToggleButtonGroup value={oauthProvider} exclusive onChange={handleProviderChange} fullWidth aria-label="OAuth provider">
-									<ToggleButton value="GITHUB" aria-label="GitHub">
-										<GitHubIcon sx={{ mr: 1 }} />
-										GitHub
-									</ToggleButton>
+							<Stack spacing={3}>
+								{/* OAuth Provider */}
+								<Box>
+									<Typography variant="overline" color="text.secondary" sx={styles.sectionLabel}>
+										OAuth Provider
+									</Typography>
 
-									<ToggleButton value="GITLAB" aria-label="GitLab">
-										<FaGitlab
-											size={22}
-											style={{
-												marginRight: 8,
-											}}
-											color="orange"
-										/>
-										GitLab
-									</ToggleButton>
-								</ToggleButtonGroup>
-							</Box>
+									<ToggleButtonGroup value={oauthProvider} exclusive onChange={handleProviderChange} fullWidth aria-label="OAuth provider" color="primary" sx={styles.providerGroup}>
+										<ToggleButton value="GITHUB" aria-label="GitHub" sx={styles.providerButton}>
+											<GitHubIcon sx={styles.providerIcon} />
+											GitHub
+										</ToggleButton>
 
-							{/* Server URL */}
-							<Box>
-								<TextField
-									label={selectedProvider.serverLabel}
-									placeholder={selectedProvider.serverPlaceholder}
-									value={oauthServer}
-									onChange={(event) => handleOAuthFieldChange("serverUrl", event.target.value)}
-									error={!!errors.serverUrl}
-									helperText={errors.serverUrl || selectedProvider.serverHelper}
-									fullWidth
-								/>
-							</Box>
+										<ToggleButton value="GITLAB" aria-label="GitLab" sx={styles.providerButton}>
+											<FaGitlab size={22} style={styles.gitlabIcon} color="orange" />
+											GitLab
+										</ToggleButton>
+									</ToggleButtonGroup>
+								</Box>
 
-							{/* Client ID */}
-							<Box>
-								<TextField
-									label="Client ID"
-									type="password"
-									value={oauthClientId}
-									onFocus={() => {
-										if (!clientIdModified) {
-											setOauthClientId("");
-										}
-									}}
-									onChange={(event) => handleOAuthFieldChange("clientId", event.target.value)}
-									error={!!errors.clientId}
-									helperText={errors.clientId || `The OAuth App Client ID configured in your ${selectedProvider.label} server`}
-									fullWidth
-								/>
+								{/* Connection details */}
+								<Box>
+									<Typography variant="overline" color="text.secondary" sx={styles.sectionLabel}>
+										Connection
+									</Typography>
 
-								<Collapse in={!!errors.oauthClientId} timeout={300}>
-									<FormHelperText error>{errors.oauthClientId}</FormHelperText>
-								</Collapse>
-							</Box>
+									<Box sx={styles.connectionGrid}>
+										{/* Server URL */}
+										<Box sx={styles.serverField}>
+											<TextField
+												label={selectedProvider.serverLabel}
+												placeholder={selectedProvider.serverPlaceholder}
+												value={oauthServer}
+												onChange={(event) => handleOAuthFieldChange("serverUrl", event.target.value)}
+												error={!!errors.serverUrl}
+												helperText={errors.serverUrl || selectedProvider.serverHelper}
+												fullWidth
+											/>
+										</Box>
 
-							{/* Client Secret */}
-							<Box>
-								<TextField
-									label="Client Secret"
-									type="password"
-									value={oauthClientSecret}
-									onFocus={() => {
-										if (!clientSecretModified) {
-											setOauthClientSecret("");
-										}
-									}}
-									onChange={(event) => handleOAuthFieldChange("clientSecret", event.target.value)}
-									error={!!errors.clientSecret}
-									helperText={errors.clientSecret || "The OAuth Client Secret. This value will be stored securely."}
-									fullWidth
-								/>
+										{/* Client ID */}
+										<Box sx={styles.field}>
+											<TextField
+												label="Client ID"
+												type="password"
+												value={oauthClientId}
+												onFocus={() => {
+													if (!clientIdModified) {
+														setOauthClientId("");
+													}
+												}}
+												onChange={(event) => handleOAuthFieldChange("clientId", event.target.value)}
+												error={!!errors.clientId}
+												helperText={errors.clientId || `The OAuth App Client ID configured in your ${selectedProvider.label} server`}
+												fullWidth
+											/>
 
-								<Collapse in={!!errors.oauthClientSecret} timeout={300}>
-									<FormHelperText error>{errors.oauthClientSecret}</FormHelperText>
-								</Collapse>
-							</Box>
+											<Collapse in={!!errors.oauthClientId} timeout={300}>
+												<FormHelperText error>{errors.oauthClientId}</FormHelperText>
+											</Collapse>
+										</Box>
 
-							{/* Save */}
-							<Box>
-								<Button variant="text" loading={saveOAuthConfigLoading} loadingIndicator="Saving..." onClick={handleSaveOAuth}>
-									Save OAuth Credentials
-								</Button>
-							</Box>
-						</Stack>
+										{/* Client Secret */}
+										<Box sx={styles.field}>
+											<TextField
+												label="Client Secret"
+												type="password"
+												value={oauthClientSecret}
+												onFocus={() => {
+													if (!clientSecretModified) {
+														setOauthClientSecret("");
+													}
+												}}
+												onChange={(event) => handleOAuthFieldChange("clientSecret", event.target.value)}
+												error={!!errors.clientSecret}
+												helperText={errors.clientSecret || "The OAuth Client Secret. This value will be stored securely."}
+												fullWidth
+											/>
+
+											<Collapse in={!!errors.oauthClientSecret} timeout={300}>
+												<FormHelperText error>{errors.oauthClientSecret}</FormHelperText>
+											</Collapse>
+										</Box>
+									</Box>
+								</Box>
+
+								{/* Save */}
+								<Box sx={styles.saveRow}>
+									<Button variant="contained" loading={saveOAuthConfigLoading} loadingIndicator="Saving..." onClick={handleSaveOAuth}>
+										Save
+									</Button>
+								</Box>
+							</Stack>
+						</>
 					)}
 				</>
 			)}
@@ -484,12 +445,7 @@ const OAuthSettings = () => {
 					</DialogContentText>
 				</DialogContent>
 
-				<DialogActions
-					sx={{
-						justifyContent: "flex-start",
-						padding: "22px",
-					}}
-				>
+				<DialogActions sx={styles.dialogActions}>
 					<Button onClick={handleConfirmDisableOAuth} color="error" variant="contained">
 						Disable
 					</Button>

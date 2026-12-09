@@ -1,6 +1,7 @@
 import React, { useContext } from "react";
 
 import { Box, Drawer, CssBaseline, Toolbar, Typography, IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText, Divider, AppBar, Avatar } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
 
 import MenuIcon from "@mui/icons-material/Menu";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
@@ -22,15 +23,21 @@ import DialogTitle from "@mui/material/DialogTitle";
 import { ToastContext } from "../context/ToastContext";
 import { ProjectContext } from "../context/ProjectContext";
 import { AuthContext } from "../context/AuthContext";
+import { CustomThemeContext } from "../context/CustomThemeContext";
+import { createAppTheme } from "../theme/appTheme";
 
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 
-const drawerWidth = 240;
+import { styles } from "./styles/DrawerMenu.styles";
 
 const DrawerMenu = () => {
 	const { showToast } = useContext(ToastContext);
 	const { setSelectedProject } = useContext(ProjectContext);
 	const { user, setLogoutState } = useContext(AuthContext);
+	const { mode } = useContext(CustomThemeContext);
+
+	// Product theme is scoped to the signed-in shell so auth screens keep the app-wide theme.
+	const appTheme = React.useMemo(() => createAppTheme(mode), [mode]);
 
 	const navigate = useNavigate();
 
@@ -71,30 +78,21 @@ const DrawerMenu = () => {
 	};
 
 	return (
-		<Box sx={{ display: "flex" }}>
+		<ThemeProvider theme={appTheme}>
+		<Box sx={styles.root}>
 			<CssBaseline />
 
 			<AppBar position="fixed" color="primary">
 				<Toolbar>
-					<IconButton color="inherit" edge="start" onClick={handleDrawerOpen} sx={{ mr: 2 }}>
+					<IconButton color="inherit" edge="start" onClick={handleDrawerOpen} aria-label="Open navigation menu" sx={styles.menuButton}>
 						<MenuIcon />
 					</IconButton>
 
-					<Typography variant="h6" noWrap sx={{ fontWeight: "bold" }}>
+					<Typography variant="h6" noWrap sx={styles.title}>
 						taskstream_
 					</Typography>
 
-					<Avatar
-						sx={{
-							ml: "auto",
-							width: 36,
-							height: 36,
-							fontSize: "0.9rem",
-							fontWeight: "bold",
-							color: "black",
-							backgroundColor: "#fff",
-						}}
-					>
+					<Avatar sx={styles.avatar}>
 						{getInitials(user?.name)}
 					</Avatar>
 				</Toolbar>
@@ -105,23 +103,20 @@ const DrawerMenu = () => {
 				anchor="left"
 				open={drawerOpen}
 				onClose={handleDrawerClose}
-				sx={{
-					"& .MuiDrawer-paper": {
-						width: drawerWidth,
-						display: "flex",
-						flexDirection: "column",
-					},
-				}}
+				sx={styles.drawer}
 			>
-				<Toolbar sx={{ justifyContent: "flex-end" }}>
-					<IconButton onClick={handleDrawerClose}>
+				<Toolbar sx={styles.drawerHeader}>
+					<Typography variant="h6" noWrap sx={styles.title}>
+						taskstream_
+					</Typography>
+					<IconButton color="inherit" onClick={handleDrawerClose} aria-label="Close navigation menu">
 						<ChevronLeftIcon />
 					</IconButton>
 				</Toolbar>
 
 				<Divider />
 
-				<Box sx={{ flexGrow: 1 }}>
+				<Box sx={styles.drawerBody}>
 					<List>
 						<ListItem disablePadding>
 							<ListItemButton component={Link} to="/" onClick={handleDrawerClose} selected={location.pathname === "/"}>
@@ -181,11 +176,7 @@ const DrawerMenu = () => {
 				onClose={handleLogoutDialogClose}
 				aria-labelledby="alert-dialog-title"
 				aria-describedby="alert-dialog-description"
-				sx={{
-					"& .MuiPaper-root": {
-						minWidth: "350px",
-					},
-				}}
+				sx={styles.dialog}
 			>
 				<DialogTitle id="alert-dialog-title">{"Logout of TaskStream"}</DialogTitle>
 
@@ -193,12 +184,7 @@ const DrawerMenu = () => {
 					<DialogContentText id="alert-dialog-description">Are you sure you want to log out?</DialogContentText>
 				</DialogContent>
 
-				<DialogActions
-					sx={{
-						justifyContent: "flex-start",
-						padding: "22px",
-					}}
-				>
+				<DialogActions sx={styles.dialogActions}>
 					<Button variant="contained" onClick={handleLogout}>
 						Yes
 					</Button>
@@ -209,11 +195,12 @@ const DrawerMenu = () => {
 				</DialogActions>
 			</Dialog>
 
-			<Box component="main" sx={{ flexGrow: 1, p: 3 }}>
+			<Box component="main" sx={styles.main}>
 				<Toolbar />
 				<Outlet />
 			</Box>
 		</Box>
+		</ThemeProvider>
 	);
 };
 

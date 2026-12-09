@@ -1,19 +1,27 @@
 // src/pages/Home.jsx
 import React, { useState, useEffect, useContext } from "react";
-import { Container, Box, Typography, Autocomplete, TextField, Paper, CircularProgress, Button, IconButton } from "@mui/material";
+import { Box, Typography, Autocomplete, TextField, Paper, CircularProgress, Button, IconButton, ToggleButton, ToggleButtonGroup } from "@mui/material";
 import { ToastContext } from "../../context/ToastContext";
 import { getProjects } from "../../api/project/projects";
 import { getTasksByProject, updateTask } from "../../api/task/tasks";
-import "./Home.css";
 import AddIcon from "@mui/icons-material/Add";
 import scrumBoardImg from "../../assets/scrum_board.png";
 import CreateAndUpdateTask from "../../components/CreateAndUpdateTask";
 import KeyboardArrowLeftIcon from "@mui/icons-material/KeyboardArrowLeft";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import InfoOutlineIcon from "@mui/icons-material/InfoOutline";
-import { getTaskBackgroundColor } from "../../api/utils/cssUtils";
+import PageLayout from "../../components/layout/PageLayout";
+import TaskStatus from "../../components/TaskStatus";
+import TaskTimeline from "../../components/TaskTimeline";
+import ViewColumnOutlinedIcon from "@mui/icons-material/ViewColumnOutlined";
+import TimelineOutlinedIcon from "@mui/icons-material/TimelineOutlined";
+import { TASK_STATUS } from "../../components/taskStatusMeta";
+import { dueDateStat } from "../../utils/dateUtils";
 import { useNavigate } from "react-router-dom";
 import { ProjectContext } from "../../context/ProjectContext";
+import { styles } from "../../components/styles/Home.styles";
+
+const PAGE_SUBTITLE = "Pick a project to see its tasks, then move work between columns as it progresses.";
 
 const Home = () => {
 	const { showToast } = useContext(ToastContext);
@@ -24,6 +32,8 @@ const Home = () => {
 	const [tasksLoading, setTasksLoading] = useState(false);
 	const [openCreateAndUpdateTaskDialog, setOpenCreateAndUpdateTaskDialog] = useState(false);
 	const [taskState, setTaskState] = useState(null);
+	// Presentation-only: "dashboard" (kanban board) or "timeline" of the tasks already loaded.
+	const [view, setView] = useState("dashboard");
 	// flag that denotes tasks created in the current session - irrespective of the number of "tasks"
 	const [taskCreatedFlag, setTaskCreatedFlag] = useState(0);
 	const navigate = useNavigate();
@@ -153,149 +163,116 @@ const Home = () => {
 		mode: "create",
 	};
 
+	const stateKeys = Object.keys(groupedTasks);
+	// Heading, subtitle and stat tile keep a fixed position and size whether or not a project is selected;
+	// the selected project's name lives in the selector below the header.
+	const pageStat = selectedProject
+		? (dueDateStat(selectedProject.dueDate, "project") ?? { value: "–", label: "project due date not set" })
+		: { value: projects.length, label: projects.length === 1 ? "project available" : "projects available" };
+
 	return (
-		<Container maxWidth="xl">
-			{/* Project Selector */}
-			<Box sx={{ display: "flex", justifyContent: "center", my: 2 }}>
-				<Autocomplete
-					options={projects}
-					getOptionLabel={(option) => option.title}
-					value={selectedProject}
-					onChange={(event, newValue) => setSelectedProject(newValue)}
-					renderInput={(params) => <TextField {...params} label="Select Project" placeholder="Search project..." />}
-					sx={{ width: "100%", maxWidth: "400px" }} // responsive + centered
-				/>
-			</Box>
-
-			{/* Show image if no project selected */}
-			{!selectedProject ? (
-				<Box
-					sx={{
-						display: "flex",
-						flexDirection: "column", // stack vertically
-						justifyContent: "center",
-						alignItems: "center",
-						px: 2, // padding for small screens
-						textAlign: "center", // center text under image
-					}}
-				>
-					<img
-						src={scrumBoardImg}
-						alt="Scrum Board"
-						style={{
-							width: "100%", // responsive full width inside container
-							maxWidth: "400px", // don’t stretch too much
-							height: "auto", // keep aspect ratio
-							borderRadius: "8px",
-						}}
+		<PageLayout title="Task board" subtitle={PAGE_SUBTITLE} stat={pageStat} maxWidth={1600}>
+			<Paper elevation={0} sx={styles.paper}>
+				{/* Project selector + status summary */}
+				<Box sx={styles.toolbar}>
+					<Autocomplete
+						options={projects}
+						getOptionLabel={(option) => option.title}
+						value={selectedProject}
+						onChange={(event, newValue) => setSelectedProject(newValue)}
+						renderInput={(params) => <TextField {...params} size="small" label="Select Project" placeholder="Search project..." />}
+						sx={styles.projectSelect}
 					/>
-					<Typography variant="body1" color="text.secondary">
-						No project selected. Please select a project to view the tasks.
-					</Typography>
+					{selectedProject && (
+						<ToggleButtonGroup
+							value={view}
+							exclusive
+							size="small"
+							color="primary"
+							onChange={(event, nextView) => nextView && setView(nextView)}
+							aria-label="Task view"
+							sx={styles.viewToggleGroup}
+						>
+							<ToggleButton value="dashboard" aria-label="Dashboard view" sx={styles.viewToggleButton}>
+								<ViewColumnOutlinedIcon fontSize="small" />
+								Dashboard
+							</ToggleButton>
+							<ToggleButton value="timeline" aria-label="Timeline view" sx={styles.viewToggleButton}>
+								<TimelineOutlinedIcon fontSize="small" />
+								Timeline
+							</ToggleButton>
+						</ToggleButtonGroup>
+					)}
 				</Box>
-			) : tasksLoading ? (
-				<Box sx={{ display: "flex", justifyContent: "center", mt: 4 }}>
-					<CircularProgress />
-				</Box>
-			) : (
-				<Box className="task-container-wrapper">
-					{Object.entries(groupedTasks).map(([taskState, taskList]) => (
-						<Box key={taskState} className="task-container">
-							{/* Header row with taskState and + button */}
-							<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-								<Typography variant="h6" sx={{ textTransform: "capitalize" }}>
-									{taskState.toLowerCase().replace("_", " ")}
-								</Typography>
-								<Button variant="outlined" size="small" onClick={() => createTask(taskState)} startIcon={<AddIcon />}>
-									Add
-								</Button>
-							</Box>
 
-							{/* Task list */}
-							{taskList.length > 0 ? (
-								<Box
-									sx={{
-										display: "flex",
-										flexDirection: "column",
-										gap: 1,
-										maxHeight: "450px", // Max height for the task card container
-										overflowY: "auto", // Enables scrolling
-									}}
-								>
-									{taskList.map((task) => (
-										<Paper
-											key={task.id}
-											className="task-item"
-											elevation={0}
-											sx={{
-												display: "flex", // Enable flex
-												justifyContent: "space-between", // Push title to left and icons to right
-												alignItems: "center", // Vertically align title and icons
-												p: 1.5, // Added padding for better aesthetics
-												bgcolor: () => getTaskBackgroundColor(task.state),
-											}}
-										>
-											<Typography
-												variant="body1"
-												sx={{
-													color: "#000000",
-													fontWeight: "bold",
-													flexGrow: 1,
-													minWidth: 0,
-													mr: 1,
-													maxWidth: "16ch",
-													overflow: "hidden",
-													whiteSpace: "nowrap",
-													textOverflow: "ellipsis",
-												}}
-											>
-												{task.title}
-											</Typography>
-											<Box sx={{ display: "flex", gap: 0.5 }}>
-												<IconButton
-													size="small"
-													aria-label="move left"
-													disabled={Object.keys(groupedTasks).indexOf(taskState) === 0}
-													onClick={() => updateTaskState(task, "left")}
-												>
-													<KeyboardArrowLeftIcon
-														fontSize="small"
-														sx={{
-															color: Object.keys(groupedTasks).indexOf(taskState) === 0 ? "grey" : "#000000",
-														}}
-													/>
-												</IconButton>
-												<IconButton
-													size="small"
-													aria-label="move right"
-													disabled={Object.keys(groupedTasks).indexOf(taskState) === Object.keys(groupedTasks).length - 1}
-													onClick={() => updateTaskState(task, "right")}
-												>
-													<KeyboardArrowRightIcon
-														fontSize="small"
-														sx={{
-															color: Object.keys(groupedTasks).indexOf(taskState) === Object.keys(groupedTasks).length - 1 ? "grey" : "#000000",
-														}}
-													/>
-												</IconButton>
-												<IconButton size="small" aria-label="more options" onClick={() => viewTask(task.id)}>
-													<InfoOutlineIcon fontSize="small" sx={{ color: "#000000" }} />
-												</IconButton>
-											</Box>
-										</Paper>
-									))}
+				{/* Show image if no project selected */}
+				{!selectedProject ? (
+					<Box sx={styles.emptyState}>
+						<img src={scrumBoardImg} alt="Scrum Board" style={styles.emptyStateImg} />
+						<Typography variant="body1" color="text.secondary">
+							No project selected. Please select a project to view the tasks.
+						</Typography>
+					</Box>
+				) : tasksLoading ? (
+					<Box sx={styles.loading}>
+						<CircularProgress />
+					</Box>
+				) : view === "timeline" ? (
+					<TaskTimeline tasks={tasks} projectDueDate={selectedProject.dueDate} onOpenTask={viewTask} />
+				) : (
+					<Box sx={styles.board}>
+						{Object.entries(groupedTasks).map(([taskState, taskList]) => (
+							<Box key={taskState} sx={styles.column}>
+								{/* Header row with taskState and + button */}
+								<Box sx={styles.columnHeader}>
+									<TaskStatus state={taskState} count={taskList.length} size="medium" />
+									<Button variant="outlined" size="small" onClick={() => createTask(taskState)} startIcon={<AddIcon />}>
+										Add
+									</Button>
 								</Box>
-							) : (
-								<Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-									No tasks found.
-								</Typography>
-							)}
-						</Box>
-					))}
-				</Box>
-			)}
+
+								{/* Task list */}
+								{taskList.length > 0 ? (
+									<Box sx={styles.taskList}>
+										{taskList.map((task) => (
+											<Paper
+												key={task.id}
+												variant="outlined"
+												sx={styles.taskCard(TASK_STATUS[task.state]?.color ?? "divider")}
+											>
+												<Typography
+													variant="body1"
+													sx={styles.taskTitle}
+													title={task.title}
+												>
+													{task.title}
+												</Typography>
+												<Box sx={styles.taskActions}>
+													<IconButton size="small" aria-label="move left" disabled={stateKeys.indexOf(taskState) === 0} onClick={() => updateTaskState(task, "left")}>
+														<KeyboardArrowLeftIcon fontSize="small" />
+													</IconButton>
+													<IconButton size="small" aria-label="move right" disabled={stateKeys.indexOf(taskState) === stateKeys.length - 1} onClick={() => updateTaskState(task, "right")}>
+														<KeyboardArrowRightIcon fontSize="small" />
+													</IconButton>
+													<IconButton size="small" aria-label="more options" onClick={() => viewTask(task.id)}>
+														<InfoOutlineIcon fontSize="small" />
+													</IconButton>
+												</Box>
+											</Paper>
+										))}
+									</Box>
+								) : (
+									<Typography variant="body2" color="text.secondary" sx={styles.noTasks}>
+										No tasks found.
+									</Typography>
+								)}
+							</Box>
+						))}
+					</Box>
+				)}
+			</Paper>
 			{openCreateAndUpdateTaskDialog && <CreateAndUpdateTask config={createAndUpdateTaskProps} />}
-		</Container>
+		</PageLayout>
 	);
 };
 

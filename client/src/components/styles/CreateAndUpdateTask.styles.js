@@ -1,0 +1,83 @@
+import { CONTENT_MAX_WIDTH, PAGE_GUTTER_SM } from "../layout/layoutConstants";
+import { common } from "./common.styles.js";
+
+const errorCollapse = { position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 };
+const markdownHint = { display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary" };
+
+export const styles = {
+	dialogSlotProps: {
+		paper: {
+			sx: {
+				display: "flex",
+				flexDirection: "column",
+				minHeight: 0,
+				overflow: "hidden",
+			},
+		},
+	},
+	appBar: { position: "relative", flexShrink: 0, borderBottom: 1, borderColor: "divider" },
+	toolbar: { minHeight: { xs: 60, sm: 68 }, px: { xs: 1.5, sm: 3 } },
+	titleWrap: { ml: 1.5, flex: 1, minWidth: 0 },
+	appBarTitle: { fontWeight: 700, lineHeight: 1.2 },
+	appBarSubtitle: { opacity: 0.78, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
+	saveButton: { minWidth: 64, fontWeight: 600 },
+	savingContent: { display: "flex", alignItems: "center" },
+	savingSpinner: { mr: 1 },
+	scrollArea: {
+		flex: "1 1 0%",
+		minHeight: 0,
+		overflowY: "auto",
+		overflowX: "hidden",
+		overscrollBehaviorY: "contain",
+		WebkitOverflowScrolling: "touch",
+		bgcolor: "background.default",
+	},
+	container: {
+		width: "100%",
+		maxWidth: { xs: "100%", sm: `${CONTENT_MAX_WIDTH + PAGE_GUTTER_SM * 16}px` },
+		px: { xs: 1.5, sm: PAGE_GUTTER_SM },
+		pt: { xs: 3, sm: 4 },
+		pb: { xs: 2, sm: 3 },
+		boxSizing: "border-box",
+	},
+	paper: common.paperPadded,
+	fieldWrap: { position: "relative" },
+	errorCollapse,
+	helperText: { m: 0, lineHeight: "16px" },
+	descriptionHelperText: { m: 0, lineHeight: "14px" },
+	descriptionSection: { mt: { xs: 2.5, sm: 3 }, mb: 0.25, minWidth: 0 },
+	descriptionHeader: common.formDescriptionHeader,
+	descriptionTitle: { fontWeight: 700 },
+	tabs: common.formTabs,
+	descriptionFieldWrap: { position: "relative", mb: 2.5 },
+	descriptionFooter: common.formDescriptionFooter,
+	descriptionErrorCollapse: { flex: 1, minWidth: 0 },
+	markdownHintInline: { ...markdownHint, flexShrink: 0 },
+	markdownIcon: { fontSize: 17 },
+	preview: (theme) => ({
+		border: `1px solid ${theme.palette.divider}`,
+		borderRadius: 1,
+		p: 2,
+		minHeight: 184,
+		maxHeight: 320,
+		overflowY: "auto",
+		overflowWrap: "anywhere",
+		"& img": { maxWidth: "100%", height: "auto" },
+		color: theme.palette.text.primary,
+	}),
+	previewHintRow: { display: "flex", justifyContent: "flex-end", mt: 1 },
+	markdownHint,
+	sectionTitle: { mt: { xs: 2.5, sm: 3 }, mb: 1, fontWeight: 600 },
+	grid: {
+		display: "grid",
+		gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" },
+		rowGap: 2.5,
+		columnGap: { xs: 0, sm: 2 },
+		alignItems: "start",
+	},
+	gridCell: { minWidth: 0, position: "relative" },
+	autocomplete: { minWidth: 0 },
+	restrictedRow: { display: "flex", alignItems: "center", mt: 2.5 },
+	tooltipText: { fontSize: "14px" },
+	infoIcon: { fontSize: 25 },
+};
