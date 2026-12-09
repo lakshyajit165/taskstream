@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext, useRef, useCallback } from "react";
-import { getProjects } from "../../api/project/projects";
+import { searchProjects } from "../../api/project/projects";
 import { ToastContext } from "../../context/ToastContext";
 import { useNavigate } from "react-router-dom";
 import { Box, Typography, CircularProgress, Pagination, Stack, Chip, List, ListItemButton, Paper, TextField, IconButton } from "@mui/material";
@@ -62,9 +62,8 @@ const Projects = () => {
 		async (filtersToUse = searchFilters) => {
 			setLoading(true);
 			try {
-				// NOTE: Add search/filter parameters to getProjects here when implemented
 				const queryParams = buildQueryParams(filtersToUse, page, size);
-				const response = await getProjects(queryParams);
+				const response = await searchProjects(queryParams);
 				setProjects(response.data.projects);
 				setTotalPages(response.data.totalPages);
 			} catch (error) {
