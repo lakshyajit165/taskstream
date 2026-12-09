@@ -12,6 +12,8 @@ import ThemeSettings from "../../components/ThemeSettings";
 import PageLayout from "../../components/layout/PageLayout";
 import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
 
+import { styles } from "./Settings.styles";
+
 const Settings = () => {
 	const { showToast } = useContext(ToastContext);
 
@@ -49,11 +51,11 @@ const Settings = () => {
 	return (
 		<PageLayout title="Settings" subtitle="Personalise TaskStream and manage how people sign in." maxWidth={CONTENT_MAX_WIDTH}>
 			<Stack spacing={2}>
-				<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 } }}>
+				<Paper elevation={0} sx={styles.card}>
 					<ThemeSettings />
 				</Paper>
 				{!adminCheckLoading && isAdmin && (
-					<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 } }}>
+					<Paper elevation={0} sx={styles.card}>
 						<OAuthSettings />
 					</Paper>
 				)}

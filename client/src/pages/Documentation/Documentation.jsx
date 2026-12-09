@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 
 import { Box, Divider, Link, Paper, Stack, Typography } from "@mui/material";
 import PageLayout from "../../components/layout/PageLayout";
+
+import { styles } from "./Documentation.styles";
 
 const scrollToSection = (sectionId) => {
 	document.getElementById(sectionId)?.scrollIntoView({
@@ -24,32 +26,30 @@ const docSections = [
 const DocLink = ({ id, children, active, onNavigate }) => (
 	<Link
 		component="button"
+		id={`doc-nav-${id}`}
 		onClick={() => {
 			onNavigate(id);
 			scrollToSection(id);
 		}}
 		underline="none"
 		color={active ? "text.primary" : "primary.main"}
-		sx={{
-			display: "block",
-			width: "100%",
-			textAlign: "left",
-			cursor: "pointer",
-			fontWeight: active ? 700 : 400,
-			lineHeight: 1.4,
-			py: 1,
-			pl: 1.5,
-			borderLeft: "2px solid",
-			borderColor: active ? "text.primary" : "transparent",
-			transition: "color 150ms ease, border-color 150ms ease",
-			"&:hover": { color: "text.primary", textDecoration: "none" },
-		}}
+		aria-current={active ? "location" : undefined}
+		sx={styles.link(active)}
 	>
 		{children}
 	</Link>
 );
 const Documentation = () => {
 	const [activeSection, setActiveSection] = useState("oauth-setup");
+	const navRef = useRef(null);
+
+	// On small screens the section list is a horizontal bar; keep the active section visible in it.
+	useEffect(() => {
+		const nav = navRef.current;
+		const activeLink = document.getElementById(`doc-nav-${activeSection}`);
+		if (!nav || !activeLink || nav.scrollWidth <= nav.clientWidth) return;
+		nav.scrollTo({ left: activeLink.offsetLeft - (nav.clientWidth - activeLink.offsetWidth) / 2, behavior: "smooth" });
+	}, [activeSection]);
 
 	useEffect(() => {
 		if (!("IntersectionObserver" in window)) return undefined;
@@ -71,7 +71,7 @@ const Documentation = () => {
 					.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
 				if (topSection) setActiveSection(topSection.id);
 			},
-			{ rootMargin: "-100px 0px -70% 0px", threshold: 0 },
+			{ rootMargin: "-130px 0px -70% 0px", threshold: 0 },
 		);
 
 		docSections.forEach(({ id }) => {
@@ -94,56 +94,39 @@ const Documentation = () => {
 					component="nav"
 					elevation={0}
 					aria-label="Documentation sections"
-					sx={{
-						width: { xs: "100%", lg: 250 },
-						flexShrink: 0,
-						position: { lg: "sticky" },
-						top: { lg: 90 },
-						p: 1.5,
-						boxSizing: "border-box",
-					}}
+					ref={navRef}
+					sx={styles.nav}
 				>
-					<Stack spacing={0.5}>
-						{docSections.map(({ id, label }) => (
-							<DocLink key={id} id={id} active={activeSection === id} onNavigate={setActiveSection}>
-								{label}
-							</DocLink>
-						))}
-					</Stack>
+					{docSections.map(({ id, label }) => (
+						<DocLink key={id} id={id} active={activeSection === id} onNavigate={setActiveSection}>
+							{label}
+						</DocLink>
+					))}
 				</Paper>
 
-				<Paper
-					elevation={0}
-					sx={{
-						width: "100%",
-						flex: { xs: "0 1 auto", lg: "1 1 0%" },
-						minWidth: 0,
-						p: { xs: 2, sm: 4 },
-						boxSizing: "border-box",
-					}}
-				>
-					<Box id="oauth-setup" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h5" sx={{ fontWeight: "bold", mb: 1 }}>
+				<Paper elevation={0} sx={styles.content}>
+					<Box id="oauth-setup" sx={styles.section}>
+						<Typography variant="h5" sx={styles.heading}>
 							OAuth Setup
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mb: 3 }}>
+						<Typography color="text.secondary" sx={styles.introText}>
 							TaskStream supports OAuth-based authentication through external identity providers. OAuth configuration is managed from the TaskStream Settings page.
 						</Typography>
 					</Box>
 
-					<Divider sx={{ my: 4 }} />
+					<Divider sx={styles.divider} />
 
-					<Box id="gitlab-setup" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+					<Box id="gitlab-setup" sx={styles.section}>
+						<Typography variant="h6" sx={styles.heading}>
 							Create a GitLab OAuth application
 						</Typography>
-						<Typography color="text.secondary" sx={{ mb: 2 }}>
+						<Typography color="text.secondary" sx={styles.text}>
 							In GitLab, open your avatar menu → Edit profile → Access → Applications, then add a new application. Use the TaskStream callback URL below, enable the{" "}
 							<strong>read_user</strong> scope, and save it. GitLab displays the Application ID and Secret; enter these as Client ID and Client Secret in TaskStream Settings, select
 							GitLab, and use your GitLab server URL (https://gitlab.com for GitLab.com).
 						</Typography>
-						<Typography component="div" sx={{ mb: 2, overflowWrap: "anywhere" }}>
+						<Typography component="div" sx={styles.callbackText}>
 							<strong>Callback URL:</strong> <code>https://YOUR_TASKSTREAM_API/api/v1/auth/oauth2/gitlab/callback</code>
 						</Typography>
 						<Link href="https://docs.gitlab.com/integration/oauth_provider/" target="_blank" rel="noopener noreferrer" underline="hover">
@@ -151,18 +134,18 @@ const Documentation = () => {
 						</Link>
 					</Box>
 
-					<Divider sx={{ my: 4 }} />
+					<Divider sx={styles.divider} />
 
-					<Box id="github-setup" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+					<Box id="github-setup" sx={styles.section}>
+						<Typography variant="h6" sx={styles.heading}>
 							1. Create a GitHub OAuth App
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mb: 2 }}>
+						<Typography color="text.secondary" sx={styles.text}>
 							Before enabling GitHub authentication in TaskStream, create an OAuth App in GitHub.
 						</Typography>
 
-						<Typography component="ol" sx={{ pl: 3 }}>
+						<Typography component="ol" sx={styles.list}>
 							<li>Open your GitHub account settings.</li>
 							<li>
 								Go to <strong>Developer settings → OAuth Apps</strong>.
@@ -175,7 +158,7 @@ const Documentation = () => {
 							<li>Create the application.</li>
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mt: 2 }}>
+						<Typography color="text.secondary" sx={styles.textAfter}>
 							GitHub provides the Client ID and Client Secret after the OAuth App is created.
 						</Typography>
 
@@ -184,24 +167,24 @@ const Documentation = () => {
 							target="_blank"
 							rel="noopener noreferrer"
 							underline="hover"
-							sx={{ display: "inline-block", mt: 2 }}
+							sx={styles.externalLink}
 						>
 							GitHub: Creating an OAuth App →
 						</Link>
 					</Box>
 
-					<Divider sx={{ my: 4 }} />
+					<Divider sx={styles.divider} />
 
-					<Box id="taskstream-config" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+					<Box id="taskstream-config" sx={styles.section}>
+						<Typography variant="h6" sx={styles.heading}>
 							2. Configure TaskStream
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mb: 2 }}>
+						<Typography color="text.secondary" sx={styles.text}>
 							Once the GitHub OAuth App has been created, open the TaskStream Settings page and enable OAuth.
 						</Typography>
 
-						<Typography component="ol" sx={{ pl: 3 }}>
+						<Typography component="ol" sx={styles.list}>
 							<li>
 								Open <strong>Settings</strong> in TaskStream.
 							</li>
@@ -219,65 +202,49 @@ const Documentation = () => {
 							</li>
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mt: 2 }}>
+						<Typography color="text.secondary" sx={styles.textAfter}>
 							For GitHub.com, the server URL should be:
 						</Typography>
 
-						<Paper
-							variant="outlined"
-							sx={{
-								p: 1.5,
-								mt: 1,
-								bgcolor: "action.hover",
-								fontFamily: "monospace",
-							}}
-						>
+						<Paper variant="outlined" sx={styles.serverUrl}>
 							https://github.com
 						</Paper>
 					</Box>
 
-					<Divider sx={{ my: 4 }} />
+					<Divider sx={styles.divider} />
 
-					<Box id="callback-url" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+					<Box id="callback-url" sx={styles.section}>
+						<Typography variant="h6" sx={styles.heading}>
 							3. Configure the Callback URL
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mb: 2 }}>
+						<Typography color="text.secondary" sx={styles.text}>
 							The callback URL is the endpoint to which GitHub redirects the user after authorization.
 						</Typography>
 
-						<Paper
-							variant="outlined"
-							sx={{
-								p: 1.5,
-								bgcolor: "action.hover",
-								fontFamily: "monospace",
-								wordBreak: "break-all",
-							}}
-						>
+						<Paper variant="outlined" sx={styles.callbackUrl}>
 							http://localhost:8000/api/v1/auth/oauth2/github/callback
 						</Paper>
 
-						<Typography color="text.secondary" sx={{ mt: 2 }}>
+						<Typography color="text.secondary" sx={styles.textAfter}>
 							This URL must match the callback URL configured in the GitHub OAuth App.
 						</Typography>
 					</Box>
 
-					<Divider sx={{ my: 4 }} />
+					<Divider sx={styles.divider} />
 
-					<Box id="oauth-scopes" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+					<Box id="oauth-scopes" sx={styles.section}>
+						<Typography variant="h6" sx={styles.heading}>
 							4. Required OAuth Scopes
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mb: 2 }}>
+						<Typography color="text.secondary" sx={styles.text}>
 							TaskStream currently requests the following GitHub scopes:
 						</Typography>
 
 						<Stack spacing={1}>
-							<Paper variant="outlined" sx={{ p: 1.5 }}>
-								<Typography component="code" sx={{ fontFamily: "monospace" }}>
+							<Paper variant="outlined" sx={styles.scopeCard}>
+								<Typography component="code" sx={styles.code}>
 									read:user
 								</Typography>
 
@@ -286,8 +253,8 @@ const Documentation = () => {
 								</Typography>
 							</Paper>
 
-							<Paper variant="outlined" sx={{ p: 1.5 }}>
-								<Typography component="code" sx={{ fontFamily: "monospace" }}>
+							<Paper variant="outlined" sx={styles.scopeCard}>
+								<Typography component="code" sx={styles.code}>
 									user:email
 								</Typography>
 
@@ -302,20 +269,20 @@ const Documentation = () => {
 							target="_blank"
 							rel="noopener noreferrer"
 							underline="hover"
-							sx={{ display: "inline-block", mt: 2 }}
+							sx={styles.externalLink}
 						>
 							GitHub: OAuth Scopes →
 						</Link>
 					</Box>
 
-					<Divider sx={{ my: 4 }} />
+					<Divider sx={styles.divider} />
 
-					<Box id="oauth-flow" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+					<Box id="oauth-flow" sx={styles.section}>
+						<Typography variant="h6" sx={styles.heading}>
 							5. How OAuth Login Works
 						</Typography>
 
-						<Typography color="text.secondary" sx={{ mb: 2 }}>
+						<Typography color="text.secondary" sx={styles.text}>
 							TaskStream uses the OAuth authorization-code flow. At a high level:
 						</Typography>
 
@@ -333,7 +300,7 @@ const Documentation = () => {
 							<Typography>9. TaskStream generates its own JWT for the authenticated user.</Typography>
 						</Stack>
 
-						<Typography color="text.secondary" sx={{ mt: 2 }}>
+						<Typography color="text.secondary" sx={styles.textAfter}>
 							The GitHub access token is used only to communicate with GitHub during authentication. TaskStream uses its own JWT for subsequent application authentication.
 						</Typography>
 
@@ -342,16 +309,16 @@ const Documentation = () => {
 							target="_blank"
 							rel="noopener noreferrer"
 							underline="hover"
-							sx={{ display: "inline-block", mt: 2 }}
+							sx={styles.externalLink}
 						>
 							GitHub: OAuth Authorization Flow →
 						</Link>
 					</Box>
 
-					<Divider sx={{ my: 4 }} />
+					<Divider sx={styles.divider} />
 
-					<Box id="github-docs" sx={{ scrollMarginTop: 90 }}>
-						<Typography variant="h6" sx={{ fontWeight: "bold", mb: 1 }}>
+					<Box id="github-docs" sx={styles.section}>
+						<Typography variant="h6" sx={styles.heading}>
 							6. Useful GitHub Documentation
 						</Typography>
 

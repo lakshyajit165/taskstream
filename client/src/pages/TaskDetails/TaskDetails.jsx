@@ -31,6 +31,7 @@ import { CustomThemeContext } from "../../context/CustomThemeContext";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
+import { styles } from "./TaskDetails.styles";
 
 // Helper function to capitalize and format enums
 const formatEnum = (value) => {
@@ -138,17 +139,8 @@ const TaskDetails = () => {
 	if (taskDetailsLoading) {
 		// 1. Correct the condition
 		return (
-			<Container sx={{ maxWidth: { xs: 400, sm: 600 } }}>
-				<Box
-					sx={{
-						display: "flex",
-						flexDirection: "row", // Keep for explicit clarity, though default
-						alignItems: "center", // Vertically center the items
-						justifyContent: "center", // Center the whole box in the container
-						gap: 2, // Add some space between spinner and text
-						mt: 4,
-					}}
-				>
+			<Container sx={styles.loadingContainer}>
+				<Box sx={styles.loading}>
 					<CircularProgress size={24} />
 					<Typography variant="body1" color="text.secondary" display="block">
 						Loading task...
@@ -160,32 +152,13 @@ const TaskDetails = () => {
 
 	if (!taskDetailsLoading && !task) {
 		return (
-			<Box
-				sx={{
-					// 1. Enable Flexbox for alignment
-					display: "flex",
-					// 2. Set direction to column so items stack vertically
-					flexDirection: "column",
-					// 3. Vertically center the content
-					justifyContent: "center",
-					// 4. Horizontally center the content (for the Typography and image)
-					alignItems: "center",
-					// 5. Ensure the box takes up the full viewport height minus any header/footer
-					//    (or 100% of its parent container, e.g., the DrawerMenu content area)
-					minHeight: "50vh", // Adjust this value (e.g., 100vh, 80vh) based on your layout needs
-
-					// Remove the redundant my: 4 style as centering handles the placement
-				}}
-			>
+			<Box sx={styles.notFound}>
 				<img
 					src={mode === "light" ? resourceNotFoundLightTheme : resourceNotFoundDarkTheme}
 					alt="Page not found illustration" // Improved alt text
-					style={{
-						maxWidth: "300px",
-						marginBottom: "5px",
-					}}
+					style={styles.notFoundImg}
 				/>
-				<Typography variant="body1" color="text.secondary" sx={{ textAlign: "center" }}>
+				<Typography variant="body1" color="text.secondary" sx={styles.notFoundText}>
 					Task not found
 				</Typography>
 			</Box>
@@ -194,48 +167,46 @@ const TaskDetails = () => {
 
 	// A small helper component for displaying labeled data
 	const DetailItem = ({ label, value }) => (
-		<Box sx={{ mb: 1.5 }}>
-			<Typography variant="caption" color="text.secondary" display="block" sx={{ fontWeight: "bold" }}>
+		<Box sx={styles.detailItem}>
+			<Typography variant="caption" color="text.secondary" display="block" sx={styles.detailLabel}>
 				{label}
 			</Typography>
-			<Typography variant="body1" sx={{ overflowWrap: "anywhere" }}>
+			<Typography variant="body1" sx={styles.detailValue}>
 				{value}
 			</Typography>
 		</Box>
 	);
 
-	const chipSx = { textTransform: "capitalize", borderRadius: 1 };
-
 	const taskMeta = (
-		<Stack direction="row" sx={{ flexWrap: "wrap", gap: 1, alignItems: "center" }}>
-			<Box sx={{ bgcolor: "background.paper", color: "text.primary", borderRadius: 1, px: 1.25, py: 0.5, display: "inline-flex" }}>
+		<Stack direction="row" sx={styles.metaStack}>
+			<Box sx={styles.statusBadge}>
 				<TaskStatus state={task.state} />
 			</Box>
-			<Chip size="small" label={`Priority: ${formatEnum(task.priority)}`} color={getPriorityColor(task.priority)} sx={chipSx} />
-			<Chip size="small" label={`Type: ${formatEnum(task.type)}`} sx={{ ...chipSx, bgcolor: "brand.bandBorder", color: "brand.onBand" }} />
-			{task.targetVersion && <Chip size="small" label={`Version: ${task.targetVersion}`} sx={{ ...chipSx, bgcolor: "brand.bandBorder", color: "brand.onBand" }} />}
+			<Chip size="small" label={`Priority: ${formatEnum(task.priority)}`} color={getPriorityColor(task.priority)} sx={styles.chip} />
+			<Chip size="small" label={`Type: ${formatEnum(task.type)}`} sx={styles.brandChip} />
+			{task.targetVersion && <Chip size="small" label={`Version: ${task.targetVersion}`} sx={styles.brandChip} />}
 		</Stack>
 	);
 
 	return (
 		<PageLayout title={task.title} subtitle={task.projectName ? `Part of ${task.projectName}` : undefined} meta={taskMeta} stat={dueDateStat(task.dueDate, "task")} maxWidth={900}>
-			<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, minWidth: 0 }}>
+			<Paper elevation={0} sx={styles.paper}>
 				{/* Task Description */}
-				<Box sx={{ mb: 2, overflowWrap: "anywhere", "& img": { maxWidth: "100%", height: "auto" } }}>
-					<Typography variant="h6" component="h2" gutterBottom sx={{ fontWeight: 600 }}>
+				<Box sx={styles.description}>
+					<Typography variant="h6" component="h2" gutterBottom sx={styles.sectionTitle}>
 						Description
 					</Typography>
 					<ReactMarkdown>{task.description}</ReactMarkdown>
 				</Box>
 
-				<Divider sx={{ my: 2 }} />
+				<Divider sx={styles.divider} />
 
-				<Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(3, minmax(0, 1fr))" }, gap: { xs: 2, sm: 4 }, mb: 3 }}>
+				<Box sx={styles.columns}>
 					{/* Column 1: Core Dates & Assignment */}
-					<Box sx={{ minWidth: 0 }}>
-						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
+					<Box sx={styles.column}>
+						<Box sx={styles.columnHeader}>
 							<AssignmentOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={styles.columnTitle}>
 								Audit Trail
 							</Typography>
 						</Box>
@@ -245,10 +216,10 @@ const TaskDetails = () => {
 						<DetailItem label="Last Updated At" value={task.updatedAt ? formatDate(task.updatedAt) : "N/A"} />
 					</Box>
 					{/* Column 2: Project Context */}
-					<Box sx={{ minWidth: 0 }}>
-						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
+					<Box sx={styles.column}>
+						<Box sx={styles.columnHeader}>
 							<ArticleOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={styles.columnTitle}>
 								Project Context
 							</Typography>
 						</Box>
@@ -257,10 +228,10 @@ const TaskDetails = () => {
 					</Box>
 
 					{/* Column 3: Dates & Assignment */}
-					<Box sx={{ minWidth: 0 }}>
-						<Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1, color: "primary.main" }}>
+					<Box sx={styles.column}>
+						<Box sx={styles.columnHeader}>
 							<CalendarTodayOutlinedIcon fontSize="small" />
-							<Typography variant="h6" component="h2" sx={{ fontWeight: 600, color: "inherit" }}>
+							<Typography variant="h6" component="h2" sx={styles.columnTitle}>
 								Dates & Assignment
 							</Typography>
 						</Box>
@@ -270,10 +241,10 @@ const TaskDetails = () => {
 					</Box>
 				</Box>
 
-				{/* <Divider sx={{ my: 2 }} /> */}
+				{/* <Divider sx={styles.divider} /> */}
 
 				{/* Action Buttons */}
-				<Box sx={{ display: "flex", gap: 2 }}>
+				<Box sx={styles.actions}>
 					<Button variant="contained" color="primary" onClick={() => setOpenCreateAndUpdateTaskDialog(true)}>
 						Update
 					</Button>
@@ -288,23 +259,14 @@ const TaskDetails = () => {
 					onClose={() => setDeleteTaskDialogOpen(false)}
 					aria-labelledby="delete-task-dialog-title"
 					aria-describedby="delete-task-dialog-description"
-					sx={{
-						"& .MuiPaper-root": {
-							minWidth: "350px",
-						},
-					}}
+					sx={styles.dialog}
 				>
 					<DialogTitle id="delete-task-dialog-title">{"Delete Task"}</DialogTitle>
 					<DialogContent>
 						<DialogContentText id="delete-task-dialog-description">Are you sure you want to delete this task?</DialogContentText>
 					</DialogContent>
 
-					<DialogActions
-						sx={{
-							justifyContent: "flex-start",
-							padding: "22px",
-						}}
-					>
+					<DialogActions sx={styles.dialogActions}>
 						<Button variant="contained" onClick={handleDeleteTask} disabled={deleteTaskLoading}>
 							{deleteTaskLoading ? "Deleting task..." : "Yes"}
 						</Button>

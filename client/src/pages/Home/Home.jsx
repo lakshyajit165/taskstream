@@ -19,6 +19,7 @@ import { TASK_STATUS } from "../../components/taskStatusMeta";
 import { dueDateStat } from "../../utils/dateUtils";
 import { useNavigate } from "react-router-dom";
 import { ProjectContext } from "../../context/ProjectContext";
+import { styles } from "./Home.styles";
 
 const PAGE_SUBTITLE = "Pick a project to see its tasks, then move work between columns as it progresses.";
 
@@ -171,16 +172,16 @@ const Home = () => {
 
 	return (
 		<PageLayout title="Task board" subtitle={PAGE_SUBTITLE} stat={pageStat} maxWidth={1600}>
-			<Paper elevation={0} sx={{ p: { xs: 2, sm: 3 }, minWidth: 0 }}>
+			<Paper elevation={0} sx={styles.paper}>
 				{/* Project selector + status summary */}
-				<Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, mb: 3 }}>
+				<Box sx={styles.toolbar}>
 					<Autocomplete
 						options={projects}
 						getOptionLabel={(option) => option.title}
 						value={selectedProject}
 						onChange={(event, newValue) => setSelectedProject(newValue)}
 						renderInput={(params) => <TextField {...params} size="small" label="Select Project" placeholder="Search project..." />}
-						sx={{ width: "100%", maxWidth: { sm: 360 } }}
+						sx={styles.projectSelect}
 					/>
 					{selectedProject && (
 						<ToggleButtonGroup
@@ -190,13 +191,13 @@ const Home = () => {
 							color="primary"
 							onChange={(event, nextView) => nextView && setView(nextView)}
 							aria-label="Task view"
-							sx={{ ml: { sm: "auto" } }}
+							sx={styles.viewToggleGroup}
 						>
-							<ToggleButton value="dashboard" aria-label="Dashboard view" sx={{ px: 1.75, gap: 0.75, fontWeight: 600 }}>
+							<ToggleButton value="dashboard" aria-label="Dashboard view" sx={styles.viewToggleButton}>
 								<ViewColumnOutlinedIcon fontSize="small" />
 								Dashboard
 							</ToggleButton>
-							<ToggleButton value="timeline" aria-label="Timeline view" sx={{ px: 1.75, gap: 0.75, fontWeight: 600 }}>
+							<ToggleButton value="timeline" aria-label="Timeline view" sx={styles.viewToggleButton}>
 								<TimelineOutlinedIcon fontSize="small" />
 								Timeline
 							</ToggleButton>
@@ -206,43 +207,24 @@ const Home = () => {
 
 				{/* Show image if no project selected */}
 				{!selectedProject ? (
-					<Box
-						sx={{
-							display: "flex",
-							flexDirection: "column",
-							justifyContent: "center",
-							alignItems: "center",
-							px: 2,
-							py: 3,
-							textAlign: "center",
-						}}
-					>
-						<img
-							src={scrumBoardImg}
-							alt="Scrum Board"
-							style={{
-								width: "100%",
-								maxWidth: "400px",
-								height: "auto",
-								borderRadius: "8px",
-							}}
-						/>
+					<Box sx={styles.emptyState}>
+						<img src={scrumBoardImg} alt="Scrum Board" style={styles.emptyStateImg} />
 						<Typography variant="body1" color="text.secondary">
 							No project selected. Please select a project to view the tasks.
 						</Typography>
 					</Box>
 				) : tasksLoading ? (
-					<Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+					<Box sx={styles.loading}>
 						<CircularProgress />
 					</Box>
 				) : view === "timeline" ? (
 					<TaskTimeline tasks={tasks} projectDueDate={selectedProject.dueDate} onOpenTask={viewTask} />
 				) : (
-					<Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, gap: 2 }}>
+					<Box sx={styles.board}>
 						{Object.entries(groupedTasks).map(([taskState, taskList]) => (
-							<Box key={taskState} sx={{ minWidth: 0, bgcolor: "background.default", border: 1, borderColor: "divider", borderRadius: 1, p: 1.5 }}>
+							<Box key={taskState} sx={styles.column}>
 								{/* Header row with taskState and + button */}
-								<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5, gap: 1 }}>
+								<Box sx={styles.columnHeader}>
 									<TaskStatus state={taskState} count={taskList.length} size="medium" />
 									<Button variant="outlined" size="small" onClick={() => createTask(taskState)} startIcon={<AddIcon />}>
 										Add
@@ -251,46 +233,21 @@ const Home = () => {
 
 								{/* Task list */}
 								{taskList.length > 0 ? (
-									<Box
-										sx={{
-											display: "flex",
-											flexDirection: "column",
-											gap: 1,
-											maxHeight: "450px",
-											overflowY: "auto",
-										}}
-									>
+									<Box sx={styles.taskList}>
 										{taskList.map((task) => (
 											<Paper
 												key={task.id}
 												variant="outlined"
-												sx={{
-													display: "flex",
-													justifyContent: "space-between",
-													alignItems: "center",
-													p: 1.25,
-													borderLeft: 3,
-													borderLeftColor: TASK_STATUS[task.state]?.color ?? "divider",
-												}}
+												sx={styles.taskCard(TASK_STATUS[task.state]?.color ?? "divider")}
 											>
 												<Typography
 													variant="body1"
-													sx={{
-														fontWeight: 600,
-														flexGrow: 1,
-														minWidth: 0,
-														mr: 1,
-														overflow: "hidden",
-														display: "-webkit-box",
-														WebkitLineClamp: 2,
-														WebkitBoxOrient: "vertical",
-														overflowWrap: "anywhere",
-													}}
+													sx={styles.taskTitle}
 													title={task.title}
 												>
 													{task.title}
 												</Typography>
-												<Box sx={{ display: "flex", gap: 0.5, flexShrink: 0 }}>
+												<Box sx={styles.taskActions}>
 													<IconButton size="small" aria-label="move left" disabled={stateKeys.indexOf(taskState) === 0} onClick={() => updateTaskState(task, "left")}>
 														<KeyboardArrowLeftIcon fontSize="small" />
 													</IconButton>
@@ -305,7 +262,7 @@ const Home = () => {
 										))}
 									</Box>
 								) : (
-									<Typography variant="body2" color="text.secondary" sx={{ py: 1 }}>
+									<Typography variant="body2" color="text.secondary" sx={styles.noTasks}>
 										No tasks found.
 									</Typography>
 								)}

@@ -6,19 +6,21 @@ import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import RocketLaunchOutlinedIcon from "@mui/icons-material/RocketLaunchOutlined";
 
+import { styles } from "./ProductDescription.styles";
+
 const items = [
 	{
-		icon: <LightbulbOutlinedIcon sx={{ color: "text.secondary" }} />,
+		icon: <LightbulbOutlinedIcon sx={styles.icon} />,
 		title: "Lightweight & Free",
 		description: "A lightweight and free tool to handle your project management needs.",
 	},
 	{
-		icon: <GroupsOutlinedIcon sx={{ color: "text.secondary" }} />,
+		icon: <GroupsOutlinedIcon sx={styles.icon} />,
 		title: "Perfect for Agile Teams",
 		description: "Suitable for task management across small to mid-sized teams.",
 	},
 	{
-		icon: <RocketLaunchOutlinedIcon sx={{ color: "text.secondary" }} />,
+		icon: <RocketLaunchOutlinedIcon sx={styles.icon} />,
 		title: "Quick Setup",
 		description: "Easy to setup and get started with task management in minutes.",
 	},
@@ -26,19 +28,19 @@ const items = [
 
 export default function ProductDescription() {
 	return (
-		<Stack sx={{ flexDirection: "column", alignSelf: "center", gap: 4, maxWidth: 450 }}>
-			<Box sx={{ display: { xs: "none", md: "flex" } }}>
+		<Stack sx={styles.root}>
+			<Box sx={styles.logo}>
 				{/* Replace SitemarkIcon with your logo component */}
 				{/* <YourLogoComponent /> */}
 			</Box>
 			{items.map((item, index) => (
-				<Stack key={index} direction="row" sx={{ gap: 2 }}>
+				<Stack key={index} direction="row" sx={styles.item}>
 					{item.icon}
 					<div>
-						<Typography gutterBottom sx={{ fontWeight: "medium" }}>
+						<Typography gutterBottom sx={styles.title}>
 							{item.title}
 						</Typography>
-						<Typography variant="body2" sx={{ color: "text.secondary" }}>
+						<Typography variant="body2" sx={styles.description}>
 							{item.description}
 						</Typography>
 					</div>

@@ -9,6 +9,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { EMAIL_VERIFICATION_STEP, RESET_PASSWORD_STEP } from "../../api/utils/constants";
+import { styles } from "./ForgotPassword.styles";
 
 const ForgotPassword = () => {
 	const { showToast } = useContext(ToastContext);
@@ -142,37 +143,24 @@ const ForgotPassword = () => {
 
 	return (
 		<Box
-			sx={{
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				minHeight: "85vh",
-				bgcolor: "background.default",
-				px: 1,
-			}}
+			sx={styles.root}
 		>
 			<Paper
 				elevation={0}
-				sx={{
-					px: { xs: 2, sm: 4 },
-					pb: 4,
-					pt: 0,
-					width: "100%",
-					maxWidth: { xs: "100%", sm: 500 },
-				}}
+				sx={styles.card}
 			>
-				<Typography variant="h4" sx={{ pt: 2, my: 2, fontWeight: "bold" }}>
+				<Typography variant="h4" sx={styles.title}>
 					taskstream_
 				</Typography>
 
 				{step === EMAIL_VERIFICATION_STEP ? (
 					<>
-						<Typography variant="body1" sx={{ mb: 1 }}>
+						<Typography variant="body1" sx={styles.instruction}>
 							Enter email to get verification code
 						</Typography>
 
 						<form onSubmit={submitEmail} noValidate>
-							<Box sx={{ position: "relative", mt: 2, mb: 3 }}>
+							<Box sx={styles.emailField}>
 								<TextField
 									fullWidth
 									label="Email"
@@ -185,34 +173,31 @@ const ForgotPassword = () => {
 								<Collapse
 									in={!!errors.email}
 									timeout={300}
-									sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}
+									sx={styles.errorCollapse}
 								>
-									<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}>
+									<FormHelperText error sx={styles.errorText}>
 										{errors.email}
 									</FormHelperText>
 								</Collapse>
 							</Box>
-							<Button disabled={loading} type="submit" fullWidth variant="contained" sx={{ mt: 2 }}>
+							<Button disabled={loading} type="submit" fullWidth variant="contained" sx={styles.submitButton}>
 								{loading ? "Sending..." : "Send Verification Code"}
 							</Button>
 						</form>
 					</>
 				) : step === RESET_PASSWORD_STEP ? (
 					<>
-						<Typography variant="body1" sx={{ mb: 1 }}>
+						<Typography variant="body1" sx={styles.instruction}>
 							Enter verification code and new password (Valid for 5 minutes).
 						</Typography>
 
 						<form onSubmit={submitResetPassword} noValidate>
-							<Typography variant="body2" sx={{ mb: 1, mt: 2, color: "text.secondary" }}>
+							<Typography variant="body2" sx={styles.codeLabel}>
 								Verification Code
 							</Typography>
-							<Box sx={{ position: "relative", mb: { xs: 5, sm: 4 } }}>
+							<Box sx={styles.codeField}>
 								<Box
-									sx={{
-										display: "flex",
-										gap: { xs: 0.5, sm: 1 },
-									}}
+									sx={styles.codeRow}
 								>
 									{verificationCode.map((digit, index) => (
 										<TextField
@@ -230,30 +215,22 @@ const ForgotPassword = () => {
 													},
 												},
 										}}
-											sx={{
-												flex: 1,
-												"& input": {
-													textAlign: "center",
-													fontSize: "24px",
-													fontWeight: "bold",
-													padding: { xs: "12px 0", sm: "16px 0" },
-												},
-											}}
+											sx={styles.codeInput}
 										/>
 									))}
 								</Box>
 								<Collapse
 									in={!!errors.verificationCode}
 									timeout={300}
-									sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}
+									sx={styles.errorCollapse}
 								>
-									<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}>
+									<FormHelperText error sx={styles.errorText}>
 										{errors.verificationCode}
 									</FormHelperText>
 								</Collapse>
 							</Box>
 
-							<Box sx={{ position: "relative", mb: 3 }}>
+							<Box sx={styles.passwordField}>
 								<TextField
 									fullWidth
 									label="New Password"
@@ -277,22 +254,22 @@ const ForgotPassword = () => {
 								<Collapse
 									in={!!errors.password}
 									timeout={300}
-									sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}
+									sx={styles.errorCollapse}
 								>
-									<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "normal", overflowWrap: "anywhere" }}>
+									<FormHelperText error sx={styles.errorText}>
 										{errors.password}
 									</FormHelperText>
 								</Collapse>
 							</Box>
 
-							<Button disabled={loading} type="submit" fullWidth variant="contained" sx={{ mt: 2 }}>
+							<Button disabled={loading} type="submit" fullWidth variant="contained" sx={styles.submitButton}>
 								{loading ? "Resetting..." : "Reset Password"}
 							</Button>
 						</form>
 					</>
 				) : (
 					<>
-						<Typography variant="h6" sx={{ mb: 1 }}>
+						<Typography variant="h6" sx={styles.unknownStageTitle}>
 							Unknown stage in password reset flow. Try logging in again!
 						</Typography>
 						<Link component={RouterLink} to="/login" variant="body1">
@@ -301,7 +278,7 @@ const ForgotPassword = () => {
 					</>
 				)}
 
-				<Typography variant="body2" sx={{ mt: 2 }}>
+				<Typography variant="body2" sx={styles.loginPrompt}>
 					Remember your password?{" "}
 					<Link component={RouterLink} to="/login">
 						Login

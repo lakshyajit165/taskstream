@@ -13,6 +13,7 @@ import { uploadResources } from "../../utils/resourceUpload";
 import { markdownComponents } from "../../components/markdownComponents";
 import PageLayout from "../../components/layout/PageLayout";
 import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
+import { styles } from "./CreateAndUpdateProject.styles";
 
 const CreateAndUpdateProject = () => {
 	const { showToast } = useContext(ToastContext);
@@ -235,25 +236,25 @@ const CreateAndUpdateProject = () => {
 			subtitle={isEdit ? "Update the project details and keep your team aligned." : "Set up a shared space for your team's work."}
 			maxWidth={CONTENT_MAX_WIDTH}
 		>
-			<Paper elevation={0} sx={{ p: { xs: 2, sm: 4 }, minWidth: 0 }}>
+			<Paper elevation={0} sx={styles.paper}>
 			<form onSubmit={handleSubmit}>
-				<Box sx={{ py: { xs: 0, sm: 1 } }}>
+				<Box sx={styles.formBody}>
 						<input type="file" hidden multiple accept="image/*,video/*" ref={fileInputRef} onChange={handleFileChange} />
-						<Box sx={{ position: "relative" }}>
+						<Box sx={styles.fieldWrap}>
 							<TextField label="Project title" fullWidth name="title" value={projectPayload.title} onChange={handleInputChange} error={!!errors.title} />
-							<Collapse in={!!errors.title} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-								<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.title}</FormHelperText>
+							<Collapse in={!!errors.title} sx={styles.errorCollapse}>
+								<FormHelperText error sx={styles.helperText}>{errors.title}</FormHelperText>
 							</Collapse>
 						</Box>
 
-						<Box sx={{ mt: { xs: 2.5, sm: 3 } }}>
-							<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" }, gap: 1, flexWrap: "wrap", mb: 1 }}>
+						<Box sx={styles.descriptionSection}>
+							<Box sx={styles.descriptionHeader}>
 								<Box>
-									<Typography variant="subtitle1" sx={{ fontWeight: 700 }}>Description</Typography>
+									<Typography variant="subtitle1" sx={styles.descriptionTitle}>Description</Typography>
 									<Typography variant="body2" color="text.secondary">Add context, goals, and useful project notes.</Typography>
 								</Box>
 								<Stack direction="row" spacing={0.5}>
-								<Tabs value={tab} onChange={(e, newValue) => setTab(newValue)} sx={{ minHeight: 36, "& .MuiTabs-indicator": { height: 2, borderRadius: 1 }, "& .MuiTab-root": { minHeight: 36, minWidth: 64, px: 1, color: "text.secondary", textTransform: "none" }, "& .MuiTab-root.Mui-selected": { color: "primary.main", fontWeight: 600 } }}>
+								<Tabs value={tab} onChange={(e, newValue) => setTab(newValue)} sx={styles.tabs}>
 									<Tab value="write" label="Write" />
 									<Tab value="preview" label="Preview" />
 									</Tabs>
@@ -261,7 +262,7 @@ const CreateAndUpdateProject = () => {
 							</Box>
 							{tab === "write" ? (
 								<>
-									<Box sx={{ position: "relative", mb: 2.5 }}>
+									<Box sx={styles.descriptionFieldWrap}>
 									<TextField
 										label="Project description"
 										name="description"
@@ -273,49 +274,39 @@ const CreateAndUpdateProject = () => {
 										onChange={handleInputChange}
 										error={!!errors.description}
 									/>
-										<Box sx={{ position: "absolute", top: "calc(100% + 2px)", left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1 }}>
-											<Collapse in={!!errors.description} sx={{ flex: 1, minWidth: 0 }}>
-												<FormHelperText error sx={{ m: 0, lineHeight: "14px" }}>{errors.description}</FormHelperText>
+										<Box sx={styles.descriptionFooter}>
+											<Collapse in={!!errors.description} sx={styles.descriptionErrorCollapse}>
+												<FormHelperText error sx={styles.descriptionHelperText}>{errors.description}</FormHelperText>
 											</Collapse>
-											<Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary", flexShrink: 0 }}>
-												<CodeIcon sx={{ fontSize: 17 }} />
+											<Box sx={styles.markdownHintInline}>
+												<CodeIcon sx={styles.markdownIcon} />
 												<Typography variant="caption">Markdown is enabled</Typography>
 											</Box>
 										</Box>
 									</Box>
 								</>
 							) : (
-								<Box sx={(theme) => ({
-									border: `1px solid ${theme.palette.divider}`,
-									borderRadius: 1,
-									p: { xs: 1.5, sm: 2 },
-									minHeight: 184,
-									maxHeight: 320,
-									overflowY: "auto",
-									color: theme.palette.text.primary,
-									"& *": { overflowWrap: "anywhere", wordBreak: "break-word" },
-									"& img": { maxWidth: "100%", height: "auto" },
-								})}>
+								<Box sx={styles.preview}>
 									<ReactMarkdown components={markdownComponents}>{projectPayload.description || "Nothing to preview"}</ReactMarkdown>
 								</Box>
 							)}
 							{tab === "preview" && (
-								<Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
-									<Box sx={{ display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary" }}>
-										<CodeIcon sx={{ fontSize: 17 }} />
+								<Box sx={styles.previewHintRow}>
+									<Box sx={styles.markdownHint}>
+										<CodeIcon sx={styles.markdownIcon} />
 										<Typography variant="caption">Markdown is enabled</Typography>
 									</Box>
 								</Box>
 							)}
-							<Box sx={{ display: "flex", alignItems: "center", justifyContent: "flex-start", gap: 1, flexWrap: "wrap", mt: 0.5 }}>
-								<Button size="small" onClick={handleFileUpload} startIcon={<AddPhotoAlternateOutlinedIcon />} sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}>
+							<Box sx={styles.uploadRow}>
+								<Button size="small" onClick={handleFileUpload} startIcon={<AddPhotoAlternateOutlinedIcon />} sx={styles.uploadButton}>
 									Upload file
 								</Button>
 							</Box>
 						</Box>
 
-							<Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: { xs: 2.5, sm: 2 }, alignItems: "start", mt: 1 }}>
-							<Box sx={{ minWidth: 0, position: "relative" }}>
+							<Box sx={styles.grid}>
+							<Box sx={styles.gridCell}>
 								<DatePicker
 									label="Due date"
 									format="dd/MM/yyyy"
@@ -345,11 +336,11 @@ const CreateAndUpdateProject = () => {
 									}}
 									slotProps={{ textField: { fullWidth: true, margin: "none", error: !!errors.dueDate } }}
 								/>
-								<Collapse in={!!errors.dueDate} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-									<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.dueDate}</FormHelperText>
+								<Collapse in={!!errors.dueDate} sx={styles.errorCollapse}>
+									<FormHelperText error sx={styles.helperText}>{errors.dueDate}</FormHelperText>
 								</Collapse>
 							</Box>
-							<Box sx={{ minWidth: 0, position: "relative" }}>
+							<Box sx={styles.gridCell}>
 								<TextField
 									label="Add tags"
 									placeholder="Press Enter or comma to add"
@@ -359,21 +350,21 @@ const CreateAndUpdateProject = () => {
 									onKeyDown={handleAddTag}
 									error={!!errors.tags}
 								/>
-								<Collapse in={!!errors.tags} sx={{ position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 }}>
-									<FormHelperText error sx={{ m: 0, lineHeight: "16px" }}>{errors.tags}</FormHelperText>
+								<Collapse in={!!errors.tags} sx={styles.errorCollapse}>
+									<FormHelperText error sx={styles.helperText}>{errors.tags}</FormHelperText>
 								</Collapse>
-								<Stack direction="row" sx={{ flexWrap: "wrap", gap: 1, mt: 2.5, minWidth: 0 }}>
+								<Stack direction="row" sx={styles.tagsStack}>
 									{projectPayload.tags.map((tag, index) => (
-										<Chip key={index} label={tag} onDelete={() => handleDeleteTag(tag)} color="primary" variant="outlined" sx={{ maxWidth: "100%" }} />
+										<Chip key={index} label={tag} onDelete={() => handleDeleteTag(tag)} color="primary" variant="outlined" sx={styles.tagChip} />
 									))}
 								</Stack>
 						</Box>
 					</Box>
-					<Box sx={{ display: "flex", justifyContent: "flex-start", gap: 1, mt: 2.5, flexDirection: "row", flexWrap: "wrap" }}>
-						<Button size="small" type="submit" variant="contained" color="primary" disabled={loading} sx={{ minHeight: 36, px: 2, boxShadow: "none", whiteSpace: "nowrap", "&:hover": { boxShadow: "none" } }}>
-							{loading ? <Box sx={{ display: "flex", alignItems: "center" }}><CircularProgress size={20} color="inherit" sx={{ mr: 1 }} />Saving...</Box> : "Save"}
+					<Box sx={styles.actions}>
+						<Button size="small" type="submit" variant="contained" color="primary" disabled={loading} sx={styles.saveButton}>
+							{loading ? <Box sx={styles.savingContent}><CircularProgress size={20} color="inherit" sx={styles.savingSpinner} />Saving...</Box> : "Save"}
 						</Button>
-						<Button size="small" variant="text" onClick={() => navigate(-1)} sx={{ minHeight: 36, color: "text.secondary" }}>
+						<Button size="small" variant="text" onClick={() => navigate(-1)} sx={styles.cancelButton}>
 							Cancel
 						</Button>
 					</Box>

@@ -24,6 +24,18 @@ export default defineConfig([
     },
     rules: {
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
+      // Styles live in co-located `<Component>.styles.js` files (see README "Styling convention").
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "JSXAttribute[name.name=/^(sx|style)$/] > JSXExpressionContainer > ObjectExpression",
+          message: 'No inline style objects. Move them into the co-located <Component>.styles.js file and use sx={styles.xyz}.',
+        },
+        {
+          selector: "JSXAttribute[name.name=/^(sx|style)$/] > JSXExpressionContainer > ArrowFunctionExpression",
+          message: 'No inline style functions. Move them into the co-located <Component>.styles.js file and use sx={styles.xyz}.',
+        },
+      ],
     },
   },
 ])

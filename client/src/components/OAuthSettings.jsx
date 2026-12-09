@@ -31,6 +31,8 @@ import { saveOAuthCreds, getOAuthProvider, disableOAuthCreds } from "../api/auth
 
 import { validateOAuthSetupPayload } from "../api/utils/formValidation";
 
+import { styles } from "./OAuthSettings.styles";
+
 const OAUTH_PROVIDERS = {
 	GITHUB: {
 		label: "GitHub",
@@ -48,61 +50,7 @@ const OAUTH_PROVIDERS = {
 	},
 };
 
-const IOSSwitch = styled((props) => <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />)(({ theme }) => ({
-	width: 42,
-	height: 26,
-	padding: 0,
-
-	"& .MuiSwitch-switchBase": {
-		padding: 0,
-		margin: 2,
-		transitionDuration: "300ms",
-
-		"&.Mui-checked": {
-			transform: "translateX(16px)",
-			color: "#fff",
-
-			"& + .MuiSwitch-track": {
-				backgroundColor: theme.palette.primary.main,
-				opacity: 1,
-				border: 0,
-			},
-
-			"&.Mui-disabled + .MuiSwitch-track": {
-				opacity: 0.5,
-			},
-		},
-
-		"&.Mui-focusVisible .MuiSwitch-thumb": {
-			color: theme.palette.primary.main,
-			border: "6px solid #fff",
-		},
-
-		"&.Mui-disabled .MuiSwitch-thumb": {
-			color: theme.palette.grey[300],
-		},
-
-		"&.Mui-disabled + .MuiSwitch-track": {
-			backgroundColor: theme.palette.grey[400],
-			opacity: 0.7,
-		},
-	},
-
-	"& .MuiSwitch-thumb": {
-		boxSizing: "border-box",
-		width: 22,
-		height: 22,
-	},
-
-	"& .MuiSwitch-track": {
-		borderRadius: 26 / 2,
-		backgroundColor: theme.palette.grey[400],
-		opacity: 1,
-		transition: theme.transitions.create(["background-color"], {
-			duration: 500,
-		}),
-	},
-}));
+const IOSSwitch = styled((props) => <Switch focusVisibleClassName=".Mui-focusVisible" disableRipple {...props} />)(({ theme }) => styles.iosSwitch(theme));
 
 const OAuthSettings = () => {
 	const { showToast } = useContext(ToastContext);
@@ -362,21 +310,21 @@ const OAuthSettings = () => {
 	return (
 		<Box>
 			{/* Header: what this card does + master switch */}
-			<Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 2 }}>
-				<Box sx={{ minWidth: 0 }}>
+			<Box sx={styles.header}>
+				<Box sx={styles.headerText}>
 					<Typography variant="h6" component="h2">
 						Enable OAuth
 					</Typography>
-					<Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
+					<Typography variant="body2" color="text.secondary" sx={styles.headerSubtitle}>
 						Let people sign in to TaskStream with GitHub or GitLab.
 					</Typography>
 				</Box>
 
-				{!oAuthProviderLoading && <FormControlLabel control={<IOSSwitch checked={oauthEnabled} onChange={handleOAuthToggle} />} sx={{ mr: 0, flexShrink: 0 }} />}
+				{!oAuthProviderLoading && <FormControlLabel control={<IOSSwitch checked={oauthEnabled} onChange={handleOAuthToggle} />} sx={styles.masterSwitch} />}
 			</Box>
 
 			{oAuthProviderLoading ? (
-				<Stack direction="row" spacing={1.5} alignItems="center" sx={{ py: 3 }}>
+				<Stack direction="row" spacing={1.5} alignItems="center" sx={styles.loading}>
 					<CircularProgress size={22} />
 
 					<Typography variant="body2" color="text.secondary">
@@ -387,29 +335,23 @@ const OAuthSettings = () => {
 				<>
 					{oauthEnabled && (
 						<>
-							<Divider sx={{ my: 3 }} />
+							<Divider sx={styles.divider} />
 
 							<Stack spacing={3}>
 								{/* OAuth Provider */}
 								<Box>
-									<Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: "0.08em", lineHeight: 1.5 }}>
+									<Typography variant="overline" color="text.secondary" sx={styles.sectionLabel}>
 										OAuth Provider
 									</Typography>
 
-									<ToggleButtonGroup value={oauthProvider} exclusive onChange={handleProviderChange} fullWidth aria-label="OAuth provider" color="primary" sx={{ mt: 1 }}>
-										<ToggleButton value="GITHUB" aria-label="GitHub" sx={{ py: 1.25, fontWeight: 600 }}>
-											<GitHubIcon sx={{ mr: 1 }} />
+									<ToggleButtonGroup value={oauthProvider} exclusive onChange={handleProviderChange} fullWidth aria-label="OAuth provider" color="primary" sx={styles.providerGroup}>
+										<ToggleButton value="GITHUB" aria-label="GitHub" sx={styles.providerButton}>
+											<GitHubIcon sx={styles.providerIcon} />
 											GitHub
 										</ToggleButton>
 
-										<ToggleButton value="GITLAB" aria-label="GitLab" sx={{ py: 1.25, fontWeight: 600 }}>
-											<FaGitlab
-												size={22}
-												style={{
-													marginRight: 8,
-												}}
-												color="orange"
-											/>
+										<ToggleButton value="GITLAB" aria-label="GitLab" sx={styles.providerButton}>
+											<FaGitlab size={22} style={styles.gitlabIcon} color="orange" />
 											GitLab
 										</ToggleButton>
 									</ToggleButtonGroup>
@@ -417,13 +359,13 @@ const OAuthSettings = () => {
 
 								{/* Connection details */}
 								<Box>
-									<Typography variant="overline" color="text.secondary" sx={{ fontWeight: 700, letterSpacing: "0.08em", lineHeight: 1.5 }}>
+									<Typography variant="overline" color="text.secondary" sx={styles.sectionLabel}>
 										Connection
 									</Typography>
 
-									<Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))" }, gap: 2.5, mt: 1.5, alignItems: "start" }}>
+									<Box sx={styles.connectionGrid}>
 										{/* Server URL */}
-										<Box sx={{ gridColumn: { sm: "1 / -1" }, minWidth: 0 }}>
+										<Box sx={styles.serverField}>
 											<TextField
 												label={selectedProvider.serverLabel}
 												placeholder={selectedProvider.serverPlaceholder}
@@ -436,7 +378,7 @@ const OAuthSettings = () => {
 										</Box>
 
 										{/* Client ID */}
-										<Box sx={{ minWidth: 0 }}>
+										<Box sx={styles.field}>
 											<TextField
 												label="Client ID"
 												type="password"
@@ -458,7 +400,7 @@ const OAuthSettings = () => {
 										</Box>
 
 										{/* Client Secret */}
-										<Box sx={{ minWidth: 0 }}>
+										<Box sx={styles.field}>
 											<TextField
 												label="Client Secret"
 												type="password"
@@ -482,9 +424,9 @@ const OAuthSettings = () => {
 								</Box>
 
 								{/* Save */}
-								<Box sx={{ display: "flex", justifyContent: "flex-end" }}>
+								<Box sx={styles.saveRow}>
 									<Button variant="contained" loading={saveOAuthConfigLoading} loadingIndicator="Saving..." onClick={handleSaveOAuth}>
-										Save OAuth Credentials
+										Save
 									</Button>
 								</Box>
 							</Stack>
@@ -503,12 +445,7 @@ const OAuthSettings = () => {
 					</DialogContentText>
 				</DialogContent>
 
-				<DialogActions
-					sx={{
-						justifyContent: "flex-start",
-						padding: "22px",
-					}}
-				>
+				<DialogActions sx={styles.dialogActions}>
 					<Button onClick={handleConfirmDisableOAuth} color="error" variant="contained">
 						Disable
 					</Button>

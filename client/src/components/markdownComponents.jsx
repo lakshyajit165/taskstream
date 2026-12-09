@@ -1,18 +1,14 @@
 import { isVideoUrl } from "../api/utils/formValidation";
 
+import { styles } from "./markdownComponents.styles";
+
 export const markdownComponents = {
 	img: ({ src, alt }) => (
 		<img
 			src={src}
 			alt={alt}
 			loading="lazy"
-			style={{
-				width: "100%",
-				height: "auto",
-				borderRadius: 8,
-				margin: "12px 0",
-				display: "block",
-			}}
+			style={styles.media}
 		/>
 	),
 
@@ -23,13 +19,7 @@ export const markdownComponents = {
 					src={href}
 					controls
 					preload="metadata"
-					style={{
-						width: "100%",
-						height: "auto",
-						borderRadius: 8,
-						margin: "12px 0",
-						display: "block",
-					}}
+					style={styles.media}
 				/>
 			);
 		}

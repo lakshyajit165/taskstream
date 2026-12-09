@@ -14,6 +14,7 @@ import ProductDescription from "../../components/ProductDescription";
 import { FaGitlab } from "react-icons/fa";
 import { HOST_URL } from "../../api/utils/constants";
 import GitHubIcon from "@mui/icons-material/GitHub";
+import { styles } from "./Login.styles";
 
 const Login = () => {
 	const { showToast } = useContext(ToastContext);
@@ -80,47 +81,29 @@ const Login = () => {
 
 	return (
 		<Box
-			sx={{
-				display: "flex",
-				justifyContent: "center",
-				alignItems: "center",
-				minHeight: "85vh",
-				bgcolor: "background.default",
-				px: 1,
-			}}
+			sx={styles.root}
 		>
 			<Stack
 				direction={{ xs: "column-reverse", md: "row" }}
-				sx={{
-					justifyContent: "center",
-					gap: { xs: 6, sm: 12 },
-					p: 2,
-					mx: "auto",
-				}}
+				sx={styles.stack}
 			>
 				<ProductDescription />
 				<Paper
 					elevation={0}
-					sx={{
-						px: { xs: 2, sm: 4 },
-						pb: 4,
-						pt: 0,
-						width: "100%",
-						maxWidth: { xs: "100%", sm: 500 },
-					}}
+					sx={styles.card}
 				>
-					<Typography variant="h4" sx={{ pt: 2, my: 2, fontWeight: "bold" }}>
+					<Typography variant="h4" sx={styles.title}>
 						taskstream_
 					</Typography>
 
 					<form onSubmit={userLogin} noValidate>
-						<Box sx={{ position: "relative", mt: 2, mb: 4 }}>
+						<Box sx={styles.emailField}>
 							<TextField fullWidth label="Email" name="email" type="email" value={loginPayload.email} onChange={handleInputChange} error={!!errors.email} />
-							<Collapse in={!!errors.email} timeout={300} sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}>
-								<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "nowrap" }}>{errors.email}</FormHelperText>
+							<Collapse in={!!errors.email} timeout={300} sx={styles.errorCollapse}>
+								<FormHelperText error sx={styles.errorText}>{errors.email}</FormHelperText>
 							</Collapse>
 						</Box>
-						<Box sx={{ position: "relative", mb: 3 }}>
+						<Box sx={styles.passwordField}>
 							<TextField
 								fullWidth
 								label="Password"
@@ -141,24 +124,24 @@ const Login = () => {
 								onChange={handleInputChange}
 								error={!!errors.password}
 							/>
-							<Collapse in={!!errors.password} timeout={300} sx={{ position: "absolute", top: "calc(100% + 6px)", left: 0, right: 0, zIndex: 1 }}>
-								<FormHelperText error sx={{ m: 0, lineHeight: "14px", whiteSpace: "nowrap" }}>{errors.password}</FormHelperText>
+							<Collapse in={!!errors.password} timeout={300} sx={styles.errorCollapse}>
+								<FormHelperText error sx={styles.errorText}>{errors.password}</FormHelperText>
 							</Collapse>
 						</Box>
 
-						<Box sx={{ display: "flex", justifyContent: "flex-start", mt: 1 }}>
+						<Box sx={styles.forgotPasswordRow}>
 							<Link component={RouterLink} to="/forgot_password" variant="body2">
 								Forgot Password
 							</Link>
 						</Box>
 
-						<Button loading={loginLoading} loadingIndicator="Logging in..." type="submit" fullWidth variant="contained" sx={{ mt: 2 }}>
+						<Button loading={loginLoading} loadingIndicator="Logging in..." type="submit" fullWidth variant="contained" sx={styles.submitButton}>
 							Login
 						</Button>
 
 						{(oAuthProvider === "GITHUB" || oAuthProvider === "GITLAB") && !oAuthProviderLoading && (
 							<>
-								<Divider sx={{ my: 2 }}>OR</Divider>
+								<Divider sx={styles.divider}>OR</Divider>
 
 								{oAuthProvider === "GITHUB" && (
 									<Button
@@ -168,15 +151,7 @@ const Login = () => {
 										onClick={() => {
 											window.location.href = `${HOST_URL}/api/v1/auth/oauth2/github`;
 										}}
-										sx={{
-											color: "text.primary",
-											borderColor: "divider",
-											textTransform: "none",
-											"&:hover": {
-												borderColor: "text.primary",
-												backgroundColor: "action.hover",
-											},
-										}}
+										sx={styles.oauthButton}
 									>
 										Login with GitHub
 									</Button>
@@ -190,15 +165,7 @@ const Login = () => {
 										onClick={() => {
 											window.location.href = `${HOST_URL}/api/v1/auth/oauth2/gitlab`;
 										}}
-										sx={{
-											color: "text.primary",
-											borderColor: "divider",
-											textTransform: "none",
-											"&:hover": {
-												borderColor: "text.primary",
-												backgroundColor: "action.hover",
-											},
-										}}
+										sx={styles.oauthButton}
 									>
 										Sign in with GitLab
 									</Button>
@@ -206,7 +173,7 @@ const Login = () => {
 							</>
 						)}
 					</form>
-					<Typography variant="body2" sx={{ mt: 2 }}>
+					<Typography variant="body2" sx={styles.signupPrompt}>
 						Don't have an account?{" "}
 						<Link component={RouterLink} to="/signup">
 							Sign Up

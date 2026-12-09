@@ -28,7 +28,7 @@ import { createAppTheme } from "../theme/appTheme";
 
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 
-const drawerWidth = 240;
+import { styles } from "./DrawerMenu.styles";
 
 const DrawerMenu = () => {
 	const { showToast } = useContext(ToastContext);
@@ -79,30 +79,20 @@ const DrawerMenu = () => {
 
 	return (
 		<ThemeProvider theme={appTheme}>
-		<Box sx={{ display: "flex", minHeight: "100vh", bgcolor: "background.default", overflowX: "hidden" }}>
+		<Box sx={styles.root}>
 			<CssBaseline />
 
 			<AppBar position="fixed" color="primary">
 				<Toolbar>
-					<IconButton color="inherit" edge="start" onClick={handleDrawerOpen} aria-label="Open navigation menu" sx={{ mr: 2 }}>
+					<IconButton color="inherit" edge="start" onClick={handleDrawerOpen} aria-label="Open navigation menu" sx={styles.menuButton}>
 						<MenuIcon />
 					</IconButton>
 
-					<Typography variant="h6" noWrap sx={{ fontWeight: 700, letterSpacing: "-0.01em" }}>
+					<Typography variant="h6" noWrap sx={styles.title}>
 						taskstream_
 					</Typography>
 
-					<Avatar
-						sx={{
-							ml: "auto",
-							width: 36,
-							height: 36,
-							fontSize: "0.9rem",
-							fontWeight: "bold",
-							color: "brand.onAccent",
-							bgcolor: "brand.accent",
-						}}
-					>
+					<Avatar sx={styles.avatar}>
 						{getInitials(user?.name)}
 					</Avatar>
 				</Toolbar>
@@ -113,16 +103,10 @@ const DrawerMenu = () => {
 				anchor="left"
 				open={drawerOpen}
 				onClose={handleDrawerClose}
-				sx={{
-					"& .MuiDrawer-paper": {
-						width: drawerWidth,
-						display: "flex",
-						flexDirection: "column",
-					},
-				}}
+				sx={styles.drawer}
 			>
-				<Toolbar sx={{ justifyContent: "space-between", bgcolor: "brand.bar", color: "brand.onBar", borderBottom: 1, borderColor: "brand.barBorder" }}>
-					<Typography variant="h6" noWrap sx={{ fontWeight: 700, letterSpacing: "-0.01em" }}>
+				<Toolbar sx={styles.drawerHeader}>
+					<Typography variant="h6" noWrap sx={styles.title}>
 						taskstream_
 					</Typography>
 					<IconButton color="inherit" onClick={handleDrawerClose} aria-label="Close navigation menu">
@@ -132,7 +116,7 @@ const DrawerMenu = () => {
 
 				<Divider />
 
-				<Box sx={{ flexGrow: 1 }}>
+				<Box sx={styles.drawerBody}>
 					<List>
 						<ListItem disablePadding>
 							<ListItemButton component={Link} to="/" onClick={handleDrawerClose} selected={location.pathname === "/"}>
@@ -192,11 +176,7 @@ const DrawerMenu = () => {
 				onClose={handleLogoutDialogClose}
 				aria-labelledby="alert-dialog-title"
 				aria-describedby="alert-dialog-description"
-				sx={{
-					"& .MuiPaper-root": {
-						minWidth: "350px",
-					},
-				}}
+				sx={styles.dialog}
 			>
 				<DialogTitle id="alert-dialog-title">{"Logout of TaskStream"}</DialogTitle>
 
@@ -204,12 +184,7 @@ const DrawerMenu = () => {
 					<DialogContentText id="alert-dialog-description">Are you sure you want to log out?</DialogContentText>
 				</DialogContent>
 
-				<DialogActions
-					sx={{
-						justifyContent: "flex-start",
-						padding: "22px",
-					}}
-				>
+				<DialogActions sx={styles.dialogActions}>
 					<Button variant="contained" onClick={handleLogout}>
 						Yes
 					</Button>
@@ -220,7 +195,7 @@ const DrawerMenu = () => {
 				</DialogActions>
 			</Dialog>
 
-			<Box component="main" sx={{ flexGrow: 1, minWidth: 0 }}>
+			<Box component="main" sx={styles.main}>
 				<Toolbar />
 				<Outlet />
 			</Box>

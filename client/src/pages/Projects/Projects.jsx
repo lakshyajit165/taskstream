@@ -22,6 +22,7 @@ import Badge from "@mui/material/Badge";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import PageLayout from "../../components/layout/PageLayout";
 import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
+import { styles } from "./Projects.styles";
 
 const Projects = () => {
 	const { showToast } = useContext(ToastContext);
@@ -192,59 +193,15 @@ const Projects = () => {
 
 	// Component for rendering the project description in a clean way
 	const ProjectDescription = ({ description }) => (
-		<Box
-			sx={{
-				typography: "body1",
-				overflow: "hidden",
-				textOverflow: "ellipsis",
-				display: "-webkit-box",
-				WebkitLineClamp: 2,
-				WebkitBoxOrient: "vertical",
-				mt: 0.5,
-				"& p": { m: 0 },
-				"& h1, & h2, & h3, & h4, & h5, & h6": { m: 0, fontSize: "inherit" },
-
-				// --- FIX: Prevent Horizontal Scroll for all content ---
-				"& *": {
-					// General rule for all descendants to help with wrapping
-					wordBreak: "break-word",
-					overflowWrap: "break-word",
-				},
-				"& ul, & ol": {
-					// Specifically for lists to ensure they don't overflow
-					ml: 0,
-					paddingLeft: "20px",
-				},
-				"& img": {
-					// Make images responsive within the container
-					maxWidth: "100%",
-					height: "auto",
-					display: "block",
-				},
-				// Increased specificity to ensure link styling applies
-				"& a": {
-					// Ensure text decoration is removed across all states
-					textDecoration: "none",
-					// Set the link color
-					color: (theme) => theme.palette.text.primary,
-					cursor: "pointer",
-				},
-				// Explicitly cover hover, focus, and visited states to ensure no underline appears
-				"& a:hover, & a:focus, & a:visited, & a:active": {
-					textDecoration: "none",
-					color: (theme) => theme.palette.text.primary,
-				},
-				// --- END FIX ---
-			}}
-		>
+		<Box sx={styles.description}>
 			<ReactMarkdown>{description}</ReactMarkdown>
 		</Box>
 	);
 
 	return (
 		<PageLayout title="Projects" subtitle="Manage your project spaces and keep work organized." maxWidth={CONTENT_MAX_WIDTH}>
-			<Paper elevation={0} sx={{ minWidth: 0, overflow: "hidden" }}>
-				<Box sx={{ display: "flex", alignItems: "center", gap: 1, flexWrap: "wrap", p: { xs: 2, sm: 3 }, borderBottom: 1, borderColor: "divider" }}>
+			<Paper elevation={0} sx={styles.paper}>
+				<Box sx={styles.toolbar}>
 					<TextField
 						fullWidth
 						variant="outlined"
@@ -261,14 +218,14 @@ const Projects = () => {
 								),
 							},
 						}}
-						sx={{ flex: "1 1 260px", minWidth: { xs: "100%", sm: 240 } }}
+						sx={styles.searchField}
 					/>
 					<IconButton
 						component={RouterLink}
 						to="/projects/new"
 						color="primary"
 						aria-label="Create new project"
-						sx={{ width: 40, height: 40, flexShrink: 0, border: 1, borderColor: "divider", borderRadius: 1 }}
+						sx={styles.addButton}
 					>
 						<AddIcon />
 					</IconButton>
@@ -278,7 +235,7 @@ const Projects = () => {
 							aria-label="Toggle filters"
 							onClick={handleFilterDialogOpen}
 							size="small"
-							sx={{ minWidth: 40, minHeight: 40, border: 1, borderColor: "divider", borderRadius: 1 }}
+							sx={styles.filterButton}
 						>
 							<TuneIcon />
 						</IconButton>
@@ -286,15 +243,15 @@ const Projects = () => {
 				</Box>
 
 				{loading ? (
-					<Box sx={{ display: "flex", justifyContent: "center", py: 8 }}>
+					<Box sx={styles.loading}>
 						<CircularProgress />
 					</Box>
 				) : (
 					<>
 						{projects.length === 0 ? (
-							<Box sx={{ py: { xs: 4, sm: 6 }, px: 2, textAlign: "center" }}>
-								<img src={noDataImg} alt="No projects illustration" style={{ maxWidth: "300px", width: "100%", marginBottom: "16px" }} />
-								<Typography variant="h6" component="p" sx={{ fontWeight: 600, mb: 0.75 }}>
+							<Box sx={styles.emptyState}>
+								<img src={noDataImg} alt="No projects illustration" style={styles.emptyStateImg} />
+								<Typography variant="h6" component="p" sx={styles.emptyStateTitle}>
 									No projects found
 								</Typography>
 								<Typography variant="body2" color="text.secondary">
@@ -304,14 +261,14 @@ const Projects = () => {
 						) : (
 							<List disablePadding component="ul">
 								{projects.map((project) => (
-									<Box key={project.id} component="li" sx={{ listStyle: "none", borderBottom: 1, borderColor: "divider", "&:last-of-type": { borderBottom: 0 } }}>
+									<Box key={project.id} component="li" sx={styles.listItem}>
 										<ListItemButton
 											onClick={() => navigate(`/projects/${project.id}`)}
-											sx={{ px: { xs: 2, sm: 3 }, py: { xs: 1.75, sm: 2.25 }, alignItems: "flex-start", "&:hover": { bgcolor: "brand.rowHover" } }}
+											sx={styles.listItemButton}
 										>
-											<Box sx={{ flex: 1, minWidth: 0 }}>
-												<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 1.5, flexWrap: "wrap" }}>
-													<Typography variant="h6" component="h2" sx={{ fontWeight: 600, lineHeight: 1.35, overflowWrap: "anywhere", minWidth: 0 }}>
+											<Box sx={styles.projectContent}>
+												<Box sx={styles.projectHeader}>
+													<Typography variant="h6" component="h2" sx={styles.projectTitle}>
 														{project.title}
 													</Typography>
 													<Chip
@@ -319,14 +276,14 @@ const Projects = () => {
 														label={`Due ${new Date(project.dueDate).toLocaleDateString()}`}
 														size="small"
 														color="secondary"
-														sx={{ flexShrink: 0 }}
+														sx={styles.dueDateChip}
 													/>
 												</Box>
 												<ProjectDescription description={project.description} />
 												{project.tags && project.tags.length > 0 && (
-													<Stack direction="row" sx={{ flexWrap: "wrap", gap: 0.75, mt: 1.25 }}>
+													<Stack direction="row" sx={styles.tagList}>
 														{project.tags.map((tag, tagIndex) => (
-															<Chip key={tagIndex} label={tag} size="small" variant="outlined" />
+															<Chip key={tagIndex} label={tag} size="small" variant="outlined" sx={styles.tagChip} />
 														))}
 													</Stack>
 												)}
@@ -338,7 +295,7 @@ const Projects = () => {
 						)}
 
 						{totalPages > 1 && (
-							<Box sx={{ display: "flex", justifyContent: "center", p: 2, borderTop: 1, borderColor: "divider" }}>
+							<Box sx={styles.pagination}>
 								<Pagination count={totalPages} page={page} onChange={handlePageChange} color="primary" />
 							</Box>
 						)}
@@ -350,16 +307,16 @@ const Projects = () => {
 				<DialogContent>
 					<form onSubmit={handleSubmit} id="filters-form">
 						{/* --- Due Date Range --- */}
-						<Typography variant="subtitle1" component="div" sx={{ mt: 1, mb: 1, fontWeight: "bold" }}>
+						<Typography variant="subtitle1" component="div" sx={styles.filterSectionTitleFirst}>
 							Due Date Range
 						</Typography>
 						{/* --- Due Date Range --- */}
-						<Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+						<Box sx={styles.datePickerRow}>
 							<DatePicker
 								label="From"
 								format="dd/MM/yyyy"
 								// Note: The 'name' prop on DatePicker doesn't work for state updates like on TextField
-								sx={{ flexGrow: 1 }}
+								sx={styles.datePicker}
 								value={searchFilters.dueDateRangeStart ? new Date(searchFilters.dueDateRangeStart) : null}
 								onChange={(newValue) => {
 									const newDueDateRangeStart = newValue ? newValue.toISOString() : "";
@@ -378,7 +335,7 @@ const Projects = () => {
 							<DatePicker
 								label="To"
 								format="dd/MM/yyyy"
-								sx={{ flexGrow: 1 }}
+								sx={styles.datePicker}
 								value={searchFilters.dueDateRangeEnd ? new Date(searchFilters.dueDateRangeEnd) : null}
 								onChange={(newValue) => {
 									const newDueDateRangeEnd = newValue ? newValue.toISOString() : "";
@@ -397,14 +354,14 @@ const Projects = () => {
 						</Box>
 
 						{/* --- Created Date Range --- */}
-						<Typography variant="subtitle1" component="div" sx={{ mb: 1, fontWeight: "bold" }}>
+						<Typography variant="subtitle1" component="div" sx={styles.filterSectionTitle}>
 							Created Date Range
 						</Typography>
-						<Box sx={{ display: "flex", gap: 2, mb: 2 }}>
+						<Box sx={styles.datePickerRow}>
 							<DatePicker
 								label="From"
 								format="dd/MM/yyyy"
-								sx={{ flexGrow: 1 }}
+								sx={styles.datePicker}
 								value={searchFilters.createdAtRangeStart ? new Date(searchFilters.createdAtRangeStart) : null}
 								onChange={(newValue) => {
 									const newCreatedDateRangeStart = newValue ? newValue.toISOString() : "";
@@ -423,7 +380,7 @@ const Projects = () => {
 							<DatePicker
 								label="To"
 								format="dd/MM/yyyy"
-								sx={{ flexGrow: 1 }}
+								sx={styles.datePicker}
 								value={searchFilters.createdAtRangeEnd ? new Date(searchFilters.createdAtRangeEnd) : null}
 								onChange={(newValue) => {
 									const newCreatedDateRangeEnd = newValue ? newValue.toISOString() : "";
@@ -451,7 +408,7 @@ const Projects = () => {
 							onKeyDown={handleAddTag}
 							margin="normal"
 						/>
-						<Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", rowGap: 1.5, columnGap: 1.5 }}>
+						<Stack direction="row" spacing={1} sx={styles.filterTagList}>
 							{searchFilters.tags.map((tag, index) => (
 								<Chip key={index} label={tag} onDelete={() => handleDeleteTag(tag)} color="info" variant="outlined" />
 							))}
@@ -459,12 +416,7 @@ const Projects = () => {
 					</form>
 				</DialogContent>
 
-				<DialogActions
-					sx={{
-						justifyContent: "flex-start",
-						padding: "16px 24px", // Standard MUI padding (slightly cleaner than 25px)
-					}}
-				>
+				<DialogActions sx={styles.dialogActions}>
 					<Button variant="contained" type="submit" form="filters-form" onClick={applySearchFilters}>
 						Apply
 					</Button>

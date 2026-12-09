@@ -3,6 +3,7 @@ import { Box, Paper, Typography } from "@mui/material";
 import { differenceInCalendarDays, eachMonthOfInterval, format, startOfDay } from "date-fns";
 import TaskStatus from "./TaskStatus";
 import { TASK_STATUS } from "./taskStatusMeta";
+import { styles } from "./TaskTimeline.styles";
 
 /**
  * Timeline (Gantt-style) representation of the tasks that are already loaded for a project.
@@ -15,11 +16,6 @@ const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MIN_SPAN_DAYS = 14;
 const PAD_START_DAYS = 2;
 const PAD_END_DAYS = 3;
-const ROW_HEIGHT = 64;
-const BAR_HEIGHT = 18;
-const HEADER_HEIGHT = 60;
-const COLUMNS = "minmax(170px, 0.9fr) 80px 124px 72px minmax(760px, 7fr)";
-const MIN_WIDTH = 1180;
 
 const toDate = (value) => {
 	if (!value) return null;
@@ -39,48 +35,26 @@ const barLabel = (state, end, today) => {
 	return days > 0 ? `${plural(days, "day")} left` : `Overdue by ${plural(Math.abs(days), "day")}`;
 };
 
-const hatched = {
-	backgroundImage: (theme) => `repeating-linear-gradient(135deg, ${theme.palette.warning.main} 0 2px, transparent 2px 7px)`,
-};
-
-// Visual treatment of a bar per task state; shared by the chart and the legend so they always match.
-const barStyle = (state) => {
-	switch (state) {
-		case "COMPLETE":
-			return { bgcolor: "primary.main", borderColor: "primary.main" };
-		case "IN_PROGRESS":
-			return { bgcolor: "brand.rowSelected", borderColor: "primary.main" };
-		case "BACKLOG":
-			return { bgcolor: "background.paper", borderColor: "warning.main", ...hatched };
-		default:
-			return { bgcolor: "background.paper", borderColor: "text.secondary" };
-	}
-};
-
-const barBase = { borderRadius: 1, boxSizing: "border-box", border: 2, overflow: "hidden" };
-
 const LegendItem = ({ state }) => (
-	<Box sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
-		<Box sx={{ width: 28, height: 12, ...barBase, ...barStyle(state) }}>
-			{state === "IN_PROGRESS" && <Box sx={{ width: "55%", height: "100%", bgcolor: "primary.main" }} />}
-		</Box>
-		<Typography variant="body2" sx={{ textTransform: "capitalize" }}>
+	<Box sx={styles.legendItem}>
+		<Box sx={styles.legendSwatch(state)}>{state === "IN_PROGRESS" && <Box sx={styles.legendProgress} />}</Box>
+		<Typography variant="body2" sx={styles.legendStateLabel}>
 			{TASK_STATUS[state].label}
 		</Typography>
 	</Box>
 );
 
 const Legend = () => (
-	<Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", columnGap: 3, rowGap: 1, mb: 2 }} aria-label="Timeline legend">
+	<Box sx={styles.legend} aria-label="Timeline legend">
 		{Object.keys(TASK_STATUS).map((state) => (
 			<LegendItem key={state} state={state} />
 		))}
-		<Box sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
-			<Box sx={{ width: 2, height: 14, bgcolor: "error.main", borderRadius: 1 }} />
+		<Box sx={styles.legendItem}>
+			<Box sx={styles.legendTodayMark} />
 			<Typography variant="body2">Today</Typography>
 		</Box>
-		<Box sx={{ display: "inline-flex", alignItems: "center", gap: 1 }}>
-			<Box sx={{ width: 28, height: 12, borderRadius: 1, bgcolor: "brand.rowHover", border: 1, borderColor: "divider" }} />
+		<Box sx={styles.legendItem}>
+			<Box sx={styles.legendRangeMark} />
 			<Typography variant="body2">Until project due date</Typography>
 		</Box>
 	</Box>
@@ -89,30 +63,14 @@ const Legend = () => (
 const Bar = ({ row, left, width, today, progress }) => {
 	const { task, end } = row;
 	const label = barLabel(task.state, end, today);
-	const anchorRight = left + width > 70;
 
 	return (
 		<>
-			<Typography
-				variant="caption"
-				sx={{
-					position: "absolute",
-					bottom: `calc(50% + ${BAR_HEIGHT / 2 + 4}px)`,
-					...(anchorRight ? { right: `${100 - left - width}%`, textAlign: "right" } : { left: `${left}%` }),
-					whiteSpace: "nowrap",
-					color: "text.secondary",
-					fontWeight: 500,
-					lineHeight: 1.2,
-				}}
-			>
+			<Typography variant="caption" sx={styles.barLabel(left, width)}>
 				{label}
 			</Typography>
-			<Box
-				sx={{ position: "absolute", top: "50%", left: `${left}%`, width: `${width}%`, height: BAR_HEIGHT, mt: `-${BAR_HEIGHT / 2 - 5}px`, ...barBase, ...barStyle(task.state) }}
-				role="img"
-				aria-label={`${task.title}: ${label}`}
-			>
-				{task.state === "IN_PROGRESS" && <Box sx={{ width: `${progress}%`, height: "100%", bgcolor: "primary.main" }} />}
+			<Box sx={styles.bar(left, width, task.state)} role="img" aria-label={`${task.title}: ${label}`}>
+				{task.state === "IN_PROGRESS" && <Box sx={styles.barProgress(progress)} />}
 			</Box>
 		</>
 	);
@@ -150,7 +108,7 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 
 	if (rows.length === 0) {
 		return (
-			<Typography variant="body2" color="text.secondary" sx={{ py: 3 }}>
+			<Typography variant="body2" color="text.secondary" sx={styles.empty}>
 				No tasks to show on the timeline yet.
 			</Typography>
 		);
@@ -160,66 +118,39 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 	// so they read as one continuous layer behind the bars.
 	const chartBackdrop = (
 		<>
-			{dueLeft !== null && dueLeft > todayLeft && (
-				<Box sx={{ position: "absolute", top: 0, bottom: 0, left: `${todayLeft}%`, width: `${dueLeft - todayLeft}%`, bgcolor: "brand.rowHover" }} />
-			)}
+			{dueLeft !== null && dueLeft > todayLeft && <Box sx={styles.backdropRange(todayLeft, dueLeft)} />}
 			{ticks.slice(1).map(({ date, left }) => (
-				<Box key={date.toISOString()} sx={{ position: "absolute", top: 0, bottom: 0, left: `${left}%`, borderLeft: 1, borderColor: "divider", opacity: 0.5 }} />
+				<Box key={date.toISOString()} sx={styles.backdropGridline(left)} />
 			))}
-			<Box sx={{ position: "absolute", top: 0, bottom: 0, left: `${todayLeft}%`, borderLeft: 2, borderColor: "error.main", opacity: 0.85 }} />
+			<Box sx={styles.backdropToday(todayLeft)} />
 		</>
 	);
-
-	const markerPill = { position: "absolute", top: 30, px: 1, py: 0.25, borderRadius: 1, fontWeight: 700, whiteSpace: "nowrap", lineHeight: 1.5 };
 
 	return (
 		<Box>
 			<Legend />
 
-			<Paper variant="outlined" sx={{ overflow: "hidden" }}>
-				<Box sx={{ overflowX: "auto" }}>
-					<Box sx={{ minWidth: MIN_WIDTH }}>
+			<Paper variant="outlined" sx={styles.paper}>
+				<Box sx={styles.scroller}>
+					<Box sx={styles.inner}>
 						{/* Header */}
-						<Box sx={{ display: "grid", gridTemplateColumns: COLUMNS, borderBottom: 1, borderColor: "divider", bgcolor: "background.default", color: "text.secondary" }}>
+						<Box sx={styles.headerRow}>
 							{["Task", "Priority", "Status", "Due"].map((heading, index) => (
-								<Typography
-									key={heading}
-									variant="caption"
-									sx={{ display: "flex", alignItems: "center", pl: index === 0 ? 2.5 : 0, pr: 1, height: HEADER_HEIGHT, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}
-								>
+								<Typography key={heading} variant="caption" sx={styles.headerCell(index)}>
 									{heading}
 								</Typography>
 							))}
-							<Box sx={{ position: "relative", height: HEADER_HEIGHT }}>
+							<Box sx={styles.headerChart}>
 								{labelledTicks.map(({ date, left }) => (
-									<Typography key={date.toISOString()} variant="caption" sx={{ position: "absolute", top: 8, left: `${left}%`, pl: 1, whiteSpace: "nowrap", fontWeight: 600 }}>
+									<Typography key={date.toISOString()} variant="caption" sx={styles.tickLabel(left)}>
 										{format(date, crossesYears && (date.getMonth() === 0 || date === ticks[0].date) ? "MMM yyyy" : "MMM")}
 									</Typography>
 								))}
-								<Typography
-									variant="caption"
-									sx={{
-										...markerPill,
-										left: `${todayLeft}%`,
-										transform: todayLeft > 85 ? "translateX(-100%)" : "translateX(-50%)",
-										bgcolor: "error.main",
-										color: "error.contrastText",
-									}}
-								>
+								<Typography variant="caption" sx={styles.markerToday(todayLeft)}>
 									Today
 								</Typography>
 								{dueLeft !== null && Math.abs(dueLeft - todayLeft) > 10 && (
-									<Typography
-										variant="caption"
-										sx={{
-											...markerPill,
-											left: `${dueLeft}%`,
-											transform: dueLeft > 88 ? "translateX(-100%)" : "translateX(-50%)",
-											border: 1,
-											borderColor: "primary.main",
-											color: "primary.main",
-										}}
-									>
+									<Typography variant="caption" sx={styles.markerDue(dueLeft)}>
 										Project due {format(projectDue, "MMM d")}
 									</Typography>
 								)}
@@ -249,32 +180,21 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 											open();
 										}
 									}}
-									sx={{
-										display: "grid",
-										gridTemplateColumns: COLUMNS,
-										alignItems: "center",
-										minHeight: ROW_HEIGHT,
-										borderBottom: rowIndex === rows.length - 1 ? 0 : 1,
-										borderColor: "divider",
-										cursor: "pointer",
-										transition: "background-color 120ms ease",
-										"&:hover": { bgcolor: "brand.rowHover" },
-										"&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: -2 },
-									}}
+									sx={styles.row(rowIndex === rows.length - 1)}
 								>
-									<Typography variant="body1" sx={{ fontWeight: 600, py: 1.25, pl: 2.5, pr: 2, overflowWrap: "anywhere" }} title={task.title}>
+									<Typography variant="body1" sx={styles.rowTitle} title={task.title}>
 										{task.title}
 									</Typography>
-									<Typography variant="body2" color="text.secondary" sx={{ pr: 1 }}>
+									<Typography variant="body2" color="text.secondary" sx={styles.rowCell}>
 										{capitalise(task.priority)}
 									</Typography>
-									<Box sx={{ pr: 1 }}>
-										<TaskStatus state={task.state} sx={{ fontWeight: 500 }} />
+									<Box sx={styles.rowCell}>
+										<TaskStatus state={task.state} sx={styles.rowStatus} />
 									</Box>
-									<Typography variant="body2" color="text.secondary" sx={{ pr: 1 }}>
+									<Typography variant="body2" color="text.secondary" sx={styles.rowCell}>
 										{end ? format(end, "MMM d") : "–"}
 									</Typography>
-									<Box sx={{ position: "relative", minHeight: ROW_HEIGHT, alignSelf: "stretch" }}>
+									<Box sx={styles.rowChart}>
 										{chartBackdrop}
 										{status && anchor && <Bar row={row} left={left} width={width} today={today} progress={progress} />}
 									</Box>
