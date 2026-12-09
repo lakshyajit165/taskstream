@@ -36,7 +36,7 @@ const ProjectListPaper = ({ children, projectPage, projectTotalPages, projectRes
 				<Typography variant="caption" color="text.secondary">
 					{projectResultsTotal} {projectResultsTotal === 1 ? "project" : "projects"}
 				</Typography>
-				<Pagination size="small" count={Math.max(projectTotalPages, 1)} page={projectPage} onChange={onProjectPageChange} siblingCount={0} />
+				<Pagination size="small" color="primary" count={Math.max(projectTotalPages, 1)} page={projectPage} onChange={onProjectPageChange} siblingCount={0} />
 			</Box>
 		)}
 	</Paper>

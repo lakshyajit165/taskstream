@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Box, Paper, Typography } from "@mui/material";
-import { differenceInCalendarDays, eachMonthOfInterval, format, startOfDay } from "date-fns";
+import { differenceInCalendarDays, eachMonthOfInterval, format, startOfDay, subMonths } from "date-fns";
 import TaskStatus from "./TaskStatus";
 import { TASK_STATUS } from "./taskStatusMeta";
 import { styles } from "./styles/TaskTimeline.styles";
@@ -14,7 +14,6 @@ import { styles } from "./styles/TaskTimeline.styles";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 const MIN_SPAN_DAYS = 14;
-const PAD_START_DAYS = 2;
 const PAD_END_DAYS = 3;
 
 const toDate = (value) => {
@@ -83,27 +82,30 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 		const rows = tasks.map((task) => ({ task, start: toDate(task.createdAt), end: toDate(task.dueDate) }));
 
 		const points = [today, projectDue, ...rows.flatMap((row) => [row.start, row.end])].filter(Boolean);
-		// Breathing room on both sides so the first and last bars (and their labels) never touch the edges.
-		const min = new Date(startOfDay(new Date(Math.min(...points))).getTime() - PAD_START_DAYS * MS_PER_DAY);
+		// The range starts one month before the earliest creation date (or today). Due dates that fall before that
+		// (e.g. long-overdue tasks) are clamped to the left edge by `dateToAxisPercent` instead of stretching the axis back months.
+		const starts = [today, ...rows.map((row) => row.start)].filter(Boolean);
+		const min = subMonths(startOfDay(new Date(Math.min(...starts))), 1);
 		let max = new Date(Math.max(...points) + PAD_END_DAYS * MS_PER_DAY);
 		if ((max - min) / MS_PER_DAY < MIN_SPAN_DAYS) {
 			max = new Date(min.getTime() + MIN_SPAN_DAYS * MS_PER_DAY);
 		}
 		const span = max - min;
-		const pct = (date) => Math.min(100, Math.max(0, ((date - min) / span) * 100));
+		// Position of a date along the timeline axis as 0-100 (%), clamped to the axis edges.
+		const dateToAxisPercent = (date) => Math.min(100, Math.max(0, ((date - min) / span) * 100));
 
 		const monthStarts = eachMonthOfInterval({ start: min, end: max }).filter((month) => month > min);
-		const ticks = [{ date: min, left: 0 }, ...monthStarts.map((month) => ({ date: month, left: pct(month) }))];
+		const ticks = [{ date: min, left: 0 }, ...monthStarts.map((month) => ({ date: month, left: dateToAxisPercent(month) }))];
 		// The first label is the month the range starts in; drop it when the next month begins right after it
 		// so the two labels do not overlap.
 		const labelledTicks = ticks.filter((tick, index) => !(index === 0 && ticks[1] && ticks[1].left < 9));
 
-		return { rows, today, projectDue, pct, ticks, labelledTicks };
+		return { rows, today, projectDue, dateToAxisPercent, ticks, labelledTicks };
 	}, [tasks, projectDueDate]);
 
-	const { rows, today, projectDue, pct, ticks, labelledTicks } = model;
-	const todayLeft = pct(today);
-	const dueLeft = projectDue ? pct(projectDue) : null;
+	const { rows, today, projectDue, dateToAxisPercent, ticks, labelledTicks } = model;
+	const todayLeft = dateToAxisPercent(today);
+	const dueLeft = projectDue ? dateToAxisPercent(projectDue) : null;
 	const crossesYears = ticks.length > 0 && ticks[0].date.getFullYear() !== ticks[ticks.length - 1].date.getFullYear();
 
 	if (rows.length === 0) {
@@ -162,8 +164,8 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 							const { task, start, end } = row;
 							const status = TASK_STATUS[task.state];
 							const anchor = start ?? end;
-							const left = anchor ? pct(anchor) : 0;
-							const width = start && end ? Math.max(pct(end) - pct(start), 1.5) : 1.5;
+							const left = anchor ? dateToAxisPercent(anchor) : 0;
+							const width = start && end ? Math.max(dateToAxisPercent(end) - dateToAxisPercent(start), 1.5) : 1.5;
 							const progress = start && end && end > start ? Math.min(100, Math.max(0, ((today - start) / (end - start)) * 100)) : 0;
 							const open = () => onOpenTask(task.id);
 
