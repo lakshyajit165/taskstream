@@ -2,6 +2,7 @@ export const styles = {
 	paper: { p: { xs: 2, sm: 3 }, minWidth: 0 },
 	toolbar: { display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2, mb: 3 },
 	projectSelect: { width: "100%", maxWidth: { sm: 360 } },
+	projectPagination: { display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, px: 1.5, py: 1, borderTop: 1, borderColor: "divider" },
 	viewToggleGroup: { ml: { sm: "auto" } },
 	viewToggleButton: { px: 1.75, gap: 0.75, fontWeight: 600 },
 	emptyState: {
