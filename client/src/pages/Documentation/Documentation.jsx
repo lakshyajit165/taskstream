@@ -27,12 +27,8 @@ const DocLink = ({ id, children, active, onNavigate }) => (
 	<Link
 		component="button"
 		id={`doc-nav-${id}`}
-		onClick={() => {
-			onNavigate(id);
-			scrollToSection(id);
-		}}
+		onClick={() => onNavigate(id)}
 		underline="none"
-		color={active ? "text.primary" : "primary.main"}
 		aria-current={active ? "location" : undefined}
 		sx={styles.link(active)}
 	>
@@ -42,6 +38,35 @@ const DocLink = ({ id, children, active, onNavigate }) => (
 const Documentation = () => {
 	const [activeSection, setActiveSection] = useState("oauth-setup");
 	const navRef = useRef(null);
+	// True while a click-initiated smooth scroll is running, so the scroll spy doesn't highlight the sections passed on the way.
+	const navigatingRef = useRef(false);
+	const unlockTimerRef = useRef(null);
+
+	// Release the lock once scrolling has been quiet for a moment (also covers the case where no scroll happens at all).
+	const releaseWhenIdle = () => {
+		clearTimeout(unlockTimerRef.current);
+		unlockTimerRef.current = setTimeout(() => {
+			navigatingRef.current = false;
+		}, 250);
+	};
+
+	const handleNavigate = (id) => {
+		setActiveSection(id);
+		navigatingRef.current = true;
+		releaseWhenIdle();
+		scrollToSection(id);
+	};
+
+	useEffect(() => {
+		const onScroll = () => {
+			if (navigatingRef.current) releaseWhenIdle();
+		};
+		window.addEventListener("scroll", onScroll, { passive: true });
+		return () => {
+			window.removeEventListener("scroll", onScroll);
+			clearTimeout(unlockTimerRef.current);
+		};
+	}, []);
 
 	// On small screens the section list is a horizontal bar; keep the active section visible in it.
 	useEffect(() => {
@@ -69,7 +94,7 @@ const Documentation = () => {
 					.map((id) => document.getElementById(id))
 					.filter(Boolean)
 					.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0];
-				if (topSection) setActiveSection(topSection.id);
+				if (topSection && !navigatingRef.current) setActiveSection(topSection.id);
 			},
 			{ rootMargin: "-130px 0px -70% 0px", threshold: 0 },
 		);
@@ -98,7 +123,7 @@ const Documentation = () => {
 					sx={styles.nav}
 				>
 					{docSections.map(({ id, label }) => (
-						<DocLink key={id} id={id} active={activeSection === id} onNavigate={setActiveSection}>
+						<DocLink key={id} id={id} active={activeSection === id} onNavigate={handleNavigate}>
 							{label}
 						</DocLink>
 					))}

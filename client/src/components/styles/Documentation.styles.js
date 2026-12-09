@@ -11,11 +11,20 @@ export const styles = {
 		py: 1,
 		px: { xs: 1.5, lg: 0 },
 		pl: { lg: 1.5 },
-		borderLeft: { lg: "2px solid" },
-		borderBottom: { xs: "2px solid", lg: "none" },
-		borderColor: active ? "text.primary" : "transparent",
+		color: active ? "primary.main" : "text.primary",
+		// Only the selected section gets a border (accent colour); the others have none at all.
+		// Padding is reduced by the border width so the text doesn't shift when the selection moves.
+		...(active && {
+			borderStyle: "solid",
+			borderColor: "primary.main",
+			borderWidth: 0,
+			borderLeftWidth: { xs: 0, lg: 2 },
+			borderBottomWidth: { xs: 2, lg: 0 },
+			pl: { lg: "10px" },
+			pb: { xs: "6px", lg: 1 },
+		}),
 		transition: "color 150ms ease, border-color 150ms ease",
-		"&:hover": { color: "text.primary", textDecoration: "none" },
+		"&:hover": { color: "primary.main", textDecoration: "none" },
 	}),
 
 	nav: {
