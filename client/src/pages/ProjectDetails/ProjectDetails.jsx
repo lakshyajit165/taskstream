@@ -11,7 +11,7 @@ import { CustomThemeContext } from "../../context/CustomThemeContext";
 import { markdownComponents } from "../../components/markdownComponents";
 import PageLayout from "../../components/layout/PageLayout";
 import { dueDateStat } from "../../utils/dateUtils";
-import { styles } from "./ProjectDetails.styles";
+import { styles } from "../../components/styles/ProjectDetails.styles";
 
 const ProjectDetails = () => {
 	const { mode } = useContext(CustomThemeContext);

@@ -12,7 +12,7 @@ import ThemeSettings from "../../components/ThemeSettings";
 import PageLayout from "../../components/layout/PageLayout";
 import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
 
-import { styles } from "./Settings.styles";
+import { styles } from "../../components/styles/Settings.styles";
 
 const Settings = () => {
 	const { showToast } = useContext(ToastContext);

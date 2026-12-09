@@ -23,7 +23,7 @@ import GitHubIcon from "@mui/icons-material/GitHub";
 import { FaGitlab } from "react-icons/fa";
 import { HOST_URL } from "../../api/utils/constants";
 import { validateSignup } from "../../api/utils/formValidation";
-import { styles } from "./Signup.styles";
+import { styles } from "../../components/styles/Signup.styles";
 
 const Signup = () => {
 	const { showToast } = useContext(ToastContext);

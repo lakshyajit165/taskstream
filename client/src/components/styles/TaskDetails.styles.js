@@ -1,4 +1,4 @@
-import { common } from "../../styles/common.styles.js";
+import { common } from "./common.styles.js";
 
 const chip = { textTransform: "capitalize", borderRadius: 1 };
 const brandChip = { ...chip, bgcolor: "brand.bandBorder", color: "brand.onBand" };

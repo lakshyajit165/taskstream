@@ -1,5 +1,5 @@
-import { CONTENT_MAX_WIDTH, PAGE_GUTTER_SM } from "./layout/layoutConstants";
-import { common } from "../styles/common.styles.js";
+import { CONTENT_MAX_WIDTH, PAGE_GUTTER_SM } from "../layout/layoutConstants";
+import { common } from "./common.styles.js";
 
 const errorCollapse = { position: "absolute", top: "calc(100% + 4px)", left: 0, right: 0, zIndex: 1 };
 const markdownHint = { display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary" };

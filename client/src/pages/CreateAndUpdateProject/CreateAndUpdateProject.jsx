@@ -13,7 +13,7 @@ import { uploadResources } from "../../utils/resourceUpload";
 import { markdownComponents } from "../../components/markdownComponents";
 import PageLayout from "../../components/layout/PageLayout";
 import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
-import { styles } from "./CreateAndUpdateProject.styles";
+import { styles } from "../../components/styles/CreateAndUpdateProject.styles";
 
 const CreateAndUpdateProject = () => {
 	const { showToast } = useContext(ToastContext);

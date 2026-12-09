@@ -31,7 +31,7 @@ import { saveOAuthCreds, getOAuthProvider, disableOAuthCreds } from "../api/auth
 
 import { validateOAuthSetupPayload } from "../api/utils/formValidation";
 
-import { styles } from "./OAuthSettings.styles";
+import { styles } from "./styles/OAuthSettings.styles";
 
 const OAUTH_PROVIDERS = {
 	GITHUB: {

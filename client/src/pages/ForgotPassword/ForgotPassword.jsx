@@ -9,7 +9,7 @@ import InputAdornment from "@mui/material/InputAdornment";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
 import { EMAIL_VERIFICATION_STEP, RESET_PASSWORD_STEP } from "../../api/utils/constants";
-import { styles } from "./ForgotPassword.styles";
+import { styles } from "../../components/styles/ForgotPassword.styles";
 
 const ForgotPassword = () => {
 	const { showToast } = useContext(ToastContext);

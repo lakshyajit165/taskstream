@@ -6,7 +6,7 @@ import LightbulbOutlinedIcon from "@mui/icons-material/LightbulbOutlined";
 import GroupsOutlinedIcon from "@mui/icons-material/GroupsOutlined";
 import RocketLaunchOutlinedIcon from "@mui/icons-material/RocketLaunchOutlined";
 
-import { styles } from "./ProductDescription.styles";
+import { styles } from "./styles/ProductDescription.styles";
 
 const items = [
 	{

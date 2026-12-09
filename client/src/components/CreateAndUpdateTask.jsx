@@ -33,7 +33,7 @@ import { createTask, updateTask } from "../api/task/tasks";
 import { ToastContext } from "../context/ToastContext";
 import { searchUsers } from "../api/user/users";
 import CodeIcon from "@mui/icons-material/Code";
-import { styles } from "./CreateAndUpdateTask.styles";
+import { styles } from "./styles/CreateAndUpdateTask.styles";
 
 const CreateAndUpdateTask = (props) => {
 	const { open, onClose, projectId, projectName, projectDueDate, taskState, onTaskSave, task, mode } = props.config;

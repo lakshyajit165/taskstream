@@ -3,7 +3,7 @@ import { Box, Paper, Typography } from "@mui/material";
 import { differenceInCalendarDays, eachMonthOfInterval, format, startOfDay } from "date-fns";
 import TaskStatus from "./TaskStatus";
 import { TASK_STATUS } from "./taskStatusMeta";
-import { styles } from "./TaskTimeline.styles";
+import { styles } from "./styles/TaskTimeline.styles";
 
 /**
  * Timeline (Gantt-style) representation of the tasks that are already loaded for a project.

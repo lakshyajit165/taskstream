@@ -8,7 +8,7 @@ import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import CancelIcon from "@mui/icons-material/Cancel";
 import InfoIcon from "@mui/icons-material/Info";
 
-import { styles } from "./Toast.styles";
+import { styles } from "./styles/Toast.styles";
 
 const maxMessageLength = 100;
 function SlideTransition(props) {
@@ -65,7 +65,7 @@ const Toast = ({ open, onClose, severity = "info", message }) => {
 			slotProps={{
 				// Target the internal SnackbarContent root element
 				content: {
-					sx: styles.content(severity),
+					sx: styles.content,
 				},
 			}}
 		/>

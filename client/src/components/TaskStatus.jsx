@@ -2,7 +2,7 @@ import React from "react";
 import { Box } from "@mui/material";
 import { TASK_STATUS } from "./taskStatusMeta";
 
-import { styles } from "./TaskStatus.styles";
+import { styles } from "./styles/TaskStatus.styles";
 
 /** Status icon + capitalised label, used in board column headers, summaries and task details. */
 export const TaskStatus = ({ state, count, size = "small", sx }) => {

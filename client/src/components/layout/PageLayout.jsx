@@ -1,6 +1,6 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
-import { styles } from "./PageLayout.styles";
+import { styles } from "../styles/PageLayout.styles";
 
 /**
  * Shared page frame for the signed-in screens: a hero band with a large

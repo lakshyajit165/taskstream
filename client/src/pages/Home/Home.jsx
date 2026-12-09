@@ -19,7 +19,7 @@ import { TASK_STATUS } from "../../components/taskStatusMeta";
 import { dueDateStat } from "../../utils/dateUtils";
 import { useNavigate } from "react-router-dom";
 import { ProjectContext } from "../../context/ProjectContext";
-import { styles } from "./Home.styles";
+import { styles } from "../../components/styles/Home.styles";
 
 const PAGE_SUBTITLE = "Pick a project to see its tasks, then move work between columns as it progresses.";
 

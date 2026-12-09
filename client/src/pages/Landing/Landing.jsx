@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Container, Typography, Button, Grid, Card, CardContent, AppBar, Toolbar, Stack, Paper } from "@mui/material";
 import { CheckCircleOutline, Speed, Groups, Security, Insights, CloudQueue } from "@mui/icons-material";
-import { styles } from "./Landing.styles";
+import { styles } from "../../components/styles/Landing.styles";
 
 const Landing = () => {
 	const features = [

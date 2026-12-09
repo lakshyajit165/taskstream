@@ -1,4 +1,4 @@
-import { common } from "../../styles/common.styles.js";
+import { common } from "./common.styles.js";
 
 const markdownHint = { display: "flex", alignItems: "center", gap: 0.75, color: "text.secondary" };
 

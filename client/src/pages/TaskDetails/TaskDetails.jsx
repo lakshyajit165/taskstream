@@ -31,7 +31,7 @@ import { CustomThemeContext } from "../../context/CustomThemeContext";
 import AssignmentOutlinedIcon from "@mui/icons-material/AssignmentOutlined";
 import ArticleOutlinedIcon from "@mui/icons-material/ArticleOutlined";
 import CalendarTodayOutlinedIcon from "@mui/icons-material/CalendarTodayOutlined";
-import { styles } from "./TaskDetails.styles";
+import { styles } from "../../components/styles/TaskDetails.styles";
 
 // Helper function to capitalize and format enums
 const formatEnum = (value) => {

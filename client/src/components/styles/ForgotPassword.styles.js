@@ -1,4 +1,4 @@
-import { common } from "../../styles/common.styles.js";
+import { common } from "./common.styles.js";
 
 export const styles = {
 	root: common.authRoot,

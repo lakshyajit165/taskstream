@@ -14,7 +14,7 @@ import ProductDescription from "../../components/ProductDescription";
 import { FaGitlab } from "react-icons/fa";
 import { HOST_URL } from "../../api/utils/constants";
 import GitHubIcon from "@mui/icons-material/GitHub";
-import { styles } from "./Login.styles";
+import { styles } from "../../components/styles/Login.styles";
 
 const Login = () => {
 	const { showToast } = useContext(ToastContext);

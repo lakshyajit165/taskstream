@@ -13,12 +13,12 @@ If you are developing a production application, we recommend using TypeScript wi
 
 ## Styling convention
 
-All styling lives in co-located style modules — never inline in JSX.
+All styling lives in style modules under `src/components/styles` — never inline in JSX.
 
-- Every component/page `Foo.jsx` has a sibling `Foo.styles.js` that exports `export const styles = { ... }`, a plain object of MUI `sx` objects keyed by element role (`styles.root`, `styles.card`, `styles.title`, ...).
+- Every component/page `Foo.jsx` has a matching `src/components/styles/Foo.styles.js` that exports `export const styles = { ... }`, a plain object of MUI `sx` objects keyed by element role (`styles.root`, `styles.card`, `styles.title`, ...).
 - JSX only references them: `<Box sx={styles.card}>`. Combine with the array form when needed: `sx={[styles.chip, selected && styles.chipSelected]}`.
 - Values that depend on props, state or the theme are functions that return the style: `styles.bar(left, width)` or `(theme) => ({ ... })`.
-- Styles shared by more than one component live in `src/styles/common.styles.js` and are referenced from each component's `.styles.js` (`title: common.authTitle`).
+- All `.styles.js` files live in `src/components/styles/`. Styles shared by more than one component live in `src/components/styles/common.styles.js` and are referenced from each component's `.styles.js` (`title: common.authTitle`).
 - Use theme tokens (`"text.secondary"`, `"divider"`, `brand.*`) instead of hard-coded colours wherever a token exists.
 - For plain DOM elements (`<img>`), export a style object and pass it by reference: `style={styles.image}`.
 - `sx={{ ... }}` / `style={{ ... }}` object or arrow literals in JSX are rejected by ESLint (`no-restricted-syntax`, see `eslint.config.js`); `npm run lint` must pass.

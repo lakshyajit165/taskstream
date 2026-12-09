@@ -22,7 +22,7 @@ import Badge from "@mui/material/Badge";
 import EventOutlinedIcon from "@mui/icons-material/EventOutlined";
 import PageLayout from "../../components/layout/PageLayout";
 import { CONTENT_MAX_WIDTH } from "../../components/layout/layoutConstants";
-import { styles } from "./Projects.styles";
+import { styles } from "../../components/styles/Projects.styles";
 
 const Projects = () => {
 	const { showToast } = useContext(ToastContext);

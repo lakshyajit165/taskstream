@@ -3,7 +3,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Box, Divider, Link, Paper, Stack, Typography } from "@mui/material";
 import PageLayout from "../../components/layout/PageLayout";
 
-import { styles } from "./Documentation.styles";
+import { styles } from "../../components/styles/Documentation.styles";
 
 const scrollToSection = (sectionId) => {
 	document.getElementById(sectionId)?.scrollIntoView({

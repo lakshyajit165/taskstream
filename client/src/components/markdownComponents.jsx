@@ -1,6 +1,6 @@
 import { isVideoUrl } from "../api/utils/formValidation";
 
-import { styles } from "./markdownComponents.styles";
+import { styles } from "./styles/markdownComponents.styles";
 
 export const markdownComponents = {
 	img: ({ src, alt }) => (

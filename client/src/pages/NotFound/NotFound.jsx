@@ -1,7 +1,7 @@
 import React from "react";
 import { Box, Typography } from "@mui/material";
 import notFoundPage from "../../assets/page_not_found.png";
-import { styles } from "./NotFound.styles";
+import { styles } from "../../components/styles/NotFound.styles";
 
 const NotFound = () => {
 	return (

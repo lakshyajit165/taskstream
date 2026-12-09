@@ -5,7 +5,7 @@ export const styles = {
 
 	messageText: { minWidth: 0, whiteSpace: "normal", overflowWrap: "anywhere" },
 
-	content: (severity) => ({
+	content: {
 		// Apply fixed width (or minWidth/maxWidth range)
 		width: {
 			xs: "calc(100vw - 32px)",
@@ -13,8 +13,6 @@ export const styles = {
 		},
 		maxWidth: "calc(100vw - 32px)",
 		boxSizing: "border-box",
-		borderLeft: 4,
-		borderLeftColor: `${severity === "success" ? "success" : severity === "error" ? "error" : "info"}.main`,
 		display: "flex",
 		flexWrap: "nowrap",
 		alignItems: "center",
@@ -30,5 +28,5 @@ export const styles = {
 			flex: "0 0 auto",
 			marginLeft: 1,
 		},
-	}),
+	},
 };

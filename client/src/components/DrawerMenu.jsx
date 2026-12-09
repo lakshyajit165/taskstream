@@ -28,7 +28,7 @@ import { createAppTheme } from "../theme/appTheme";
 
 import LibraryBooksIcon from "@mui/icons-material/LibraryBooks";
 
-import { styles } from "./DrawerMenu.styles";
+import { styles } from "./styles/DrawerMenu.styles";
 
 const DrawerMenu = () => {
 	const { showToast } = useContext(ToastContext);
