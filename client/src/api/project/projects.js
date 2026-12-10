@@ -21,7 +21,19 @@ export const createProject = async (projectData) => {
 	return data;
 };
 
-export const getProjects = async (queryParams) => {
+export const getAllProjects = async (page, size) => {
+	const queryParams = new URLSearchParams({ page: String(page), size: String(size) });
+	const response = await fetch(`${BASE_URL}/all?${queryParams}`, {
+		method: "GET",
+		headers: getRequestHeaders(),
+	});
+	// Check response state for 401 status
+	checkResponseState(response);
+	const data = await getResponse(response);
+	return data;
+};
+
+export const searchProjects = async (queryParams) => {
 	const response = await fetch(`${BASE_URL}/search?${queryParams}`, {
 		method: "GET",
 		headers: getRequestHeaders(),

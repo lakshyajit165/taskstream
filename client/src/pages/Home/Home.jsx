@@ -1,8 +1,9 @@
 // src/pages/Home.jsx
-import React, { useState, useEffect, useContext } from "react";
-import { Box, Typography, Autocomplete, TextField, Paper, CircularProgress, Button, IconButton, ToggleButton, ToggleButtonGroup } from "@mui/material";
+import React, { useState, useEffect, useContext, useRef } from "react";
+import { Box, Typography, Autocomplete, TextField, Paper, CircularProgress, Button, IconButton, ToggleButton, ToggleButtonGroup, Pagination } from "@mui/material";
 import { ToastContext } from "../../context/ToastContext";
-import { getProjects } from "../../api/project/projects";
+import { getAllProjects, searchProjects } from "../../api/project/projects";
+import { buildQueryParams } from "../../api/utils/apiUtils";
 import { getTasksByProject, updateTask } from "../../api/task/tasks";
 import AddIcon from "@mui/icons-material/Add";
 import scrumBoardImg from "../../assets/scrum_board.png";
@@ -22,12 +23,39 @@ import { ProjectContext } from "../../context/ProjectContext";
 import { styles } from "../../components/styles/Home.styles";
 
 const PAGE_SUBTITLE = "Pick a project to see its tasks, then move work between columns as it progresses.";
+const PROJECTS_PAGE_SIZE = 10;
+
+// Dropdown container for the project selector: the option list plus a pagination footer.
+// Defined at module level so its identity is stable across renders (otherwise the popup remounts).
+const ProjectListPaper = ({ children, projectPage, projectTotalPages, projectResultsTotal, onProjectPageChange, ...paperProps }) => (
+	<Paper {...paperProps}>
+		{children}
+		{projectResultsTotal > 0 && (
+			// preventDefault on mousedown keeps focus in the input; otherwise the blur closes the dropdown before the click lands.
+			<Box sx={styles.projectPagination} onMouseDown={(event) => event.preventDefault()}>
+				<Typography variant="caption" color="text.secondary">
+					{projectResultsTotal} {projectResultsTotal === 1 ? "project" : "projects"}
+				</Typography>
+				<Pagination size="small" color="primary" count={Math.max(projectTotalPages, 1)} page={projectPage} onChange={onProjectPageChange} siblingCount={0} />
+			</Box>
+		)}
+	</Paper>
+);
 
 const Home = () => {
 	const { showToast } = useContext(ToastContext);
 	// fetch project from context
 	const { selectedProject, setSelectedProject } = useContext(ProjectContext);
 	const [projects, setProjects] = useState([]);
+	const [projectsTotalElements, setProjectsTotalElements] = useState(0);
+	const [projectsLoading, setProjectsLoading] = useState(false);
+	const [projectSearchText, setProjectSearchText] = useState("");
+	const [projectPage, setProjectPage] = useState(1);
+	const [projectTotalPages, setProjectTotalPages] = useState(0);
+	// Total matches for the current query (search text or all); drives the dropdown footer.
+	const [projectResultsTotal, setProjectResultsTotal] = useState(0);
+	const [projectInputValue, setProjectInputValue] = useState(selectedProject?.title ?? "");
+	const projectSearchTimeoutRef = useRef(null);
 	const [tasks, setTasks] = useState([]);
 	const [tasksLoading, setTasksLoading] = useState(false);
 	const [openCreateAndUpdateTaskDialog, setOpenCreateAndUpdateTaskDialog] = useState(false);
@@ -38,19 +66,75 @@ const Home = () => {
 	const [taskCreatedFlag, setTaskCreatedFlag] = useState(0);
 	const navigate = useNavigate();
 
-	// Fetch projects
+	// Keep the selector input in sync when a project is selected elsewhere.
 	useEffect(() => {
+		setProjectInputValue(selectedProject?.title ?? "");
+	}, [selectedProject?.id, selectedProject?.title]);
+
+	useEffect(() => () => clearTimeout(projectSearchTimeoutRef.current), []);
+
+	// Fetch projects for the selector and search across the full result set when text is entered.
+	useEffect(() => {
+		let isCurrentRequest = true;
+
 		const fetchProjects = async () => {
+			setProjectsLoading(true);
 			try {
-				const response = await getProjects(1, 10);
+				const queryParams = buildQueryParams({ searchText: projectSearchText }, projectPage, PROJECTS_PAGE_SIZE);
+				const response = projectSearchText
+					? await searchProjects(queryParams)
+					: await getAllProjects(projectPage, PROJECTS_PAGE_SIZE);
+				if (!isCurrentRequest) return;
+
 				setProjects(response.data.projects || []);
+				setProjectTotalPages(response.data.totalPages ?? 0);
+				setProjectResultsTotal(response.data.totalElements ?? 0);
+				if (!projectSearchText) {
+					setProjectsTotalElements(response.data.totalElements ?? 0);
+				}
 			} catch (error) {
+				if (!isCurrentRequest) return;
+				setProjects([]);
+				setProjectTotalPages(0);
+				setProjectResultsTotal(0);
+				if (!projectSearchText) {
+					setProjectsTotalElements(0);
+					setSelectedProject(null);
+				}
 				showToast(error.message || "Failed to load projects", "error");
-				setSelectedProject(null);
+			} finally {
+				if (isCurrentRequest) setProjectsLoading(false);
 			}
 		};
+
 		fetchProjects();
-	}, []);
+		return () => {
+			isCurrentRequest = false;
+		};
+	}, [projectSearchText, projectPage, setSelectedProject, showToast]);
+
+	const handleProjectInputChange = (event, value, reason) => {
+		setProjectInputValue(value);
+
+		if (reason === "reset") return;
+
+		if (projectSearchTimeoutRef.current) {
+			clearTimeout(projectSearchTimeoutRef.current);
+		}
+
+		if (reason === "clear") {
+			setProjectSearchText("");
+			setProjectPage(1);
+			return;
+		}
+
+		if (reason === "input") {
+			projectSearchTimeoutRef.current = setTimeout(() => {
+				setProjectSearchText(value.trim());
+				setProjectPage(1);
+			}, 300);
+		}
+	};
 
 	// Fetch tasks for selected project
 	useEffect(() => {
@@ -164,11 +248,22 @@ const Home = () => {
 	};
 
 	const stateKeys = Object.keys(groupedTasks);
+	const projectOptions = selectedProject && !projects.some((project) => project.id === selectedProject.id) ? [selectedProject, ...projects] : projects;
+	const handleProjectChange = (event, newValue) => {
+		if (projectSearchTimeoutRef.current) {
+			clearTimeout(projectSearchTimeoutRef.current);
+		}
+		setSelectedProject(newValue);
+		setProjectInputValue(newValue?.title ?? "");
+		setProjectSearchText("");
+		setProjectPage(1);
+	};
+	const handleProjectPageChange = (event, newPage) => setProjectPage(newPage);
 	// Heading, subtitle and stat tile keep a fixed position and size whether or not a project is selected;
 	// the selected project's name lives in the selector below the header.
 	const pageStat = selectedProject
 		? (dueDateStat(selectedProject.dueDate, "project") ?? { value: "–", label: "project due date not set" })
-		: { value: projects.length, label: projects.length === 1 ? "project available" : "projects available" };
+		: { value: projectsTotalElements, label: projectsTotalElements === 1 ? "project available" : "projects available" };
 
 	return (
 		<PageLayout title="Task board" subtitle={PAGE_SUBTITLE} stat={pageStat} maxWidth={1600}>
@@ -176,10 +271,18 @@ const Home = () => {
 				{/* Project selector + status summary */}
 				<Box sx={styles.toolbar}>
 					<Autocomplete
-						options={projects}
+						options={projectOptions}
 						getOptionLabel={(option) => option.title}
+						isOptionEqualToValue={(option, value) => option.id === value.id}
+						filterOptions={(options) => options}
+						filterSelectedOptions
 						value={selectedProject}
-						onChange={(event, newValue) => setSelectedProject(newValue)}
+						inputValue={projectInputValue}
+						onChange={handleProjectChange}
+						onInputChange={handleProjectInputChange}
+						loading={projectsLoading}
+						slots={{ paper: ProjectListPaper }}
+						slotProps={{ paper: { projectPage, projectTotalPages, projectResultsTotal, onProjectPageChange: handleProjectPageChange } }}
 						renderInput={(params) => <TextField {...params} size="small" label="Select Project" placeholder="Search project..." />}
 						sx={styles.projectSelect}
 					/>
@@ -204,7 +307,6 @@ const Home = () => {
 						</ToggleButtonGroup>
 					)}
 				</Box>
-
 				{/* Show image if no project selected */}
 				{!selectedProject ? (
 					<Box sx={styles.emptyState}>
