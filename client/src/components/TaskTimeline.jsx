@@ -1,5 +1,6 @@
-import React, { useMemo } from "react";
-import { Box, Paper, Typography } from "@mui/material";
+import React, { useCallback, useEffect, useMemo, useRef } from "react";
+import { Box, Button, Paper, Tooltip, Typography } from "@mui/material";
+import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
 import { differenceInCalendarDays, eachMonthOfInterval, format, startOfDay, subMonths } from "date-fns";
 import TaskStatus from "./TaskStatus";
 import { TASK_STATUS } from "./taskStatusMeta";
@@ -26,6 +27,8 @@ const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
 const capitalise = (value) => (value ? value.charAt(0) + value.slice(1).toLowerCase() : "");
 
+const isOverdue = (state, end, today) => state !== "COMPLETE" && !!end && differenceInCalendarDays(end, today) < 0;
+
 const barLabel = (state, end, today) => {
 	if (state === "COMPLETE") return "Done";
 	if (!end) return "No due date";
@@ -49,6 +52,10 @@ const Legend = () => (
 			<LegendItem key={state} state={state} />
 		))}
 		<Box sx={styles.legendItem}>
+			<Box sx={styles.legendSwatch("NEW", true)} />
+			<Typography variant="body2">Overdue</Typography>
+		</Box>
+		<Box sx={styles.legendItem}>
 			<Box sx={styles.legendTodayMark} />
 			<Typography variant="body2">Today</Typography>
 		</Box>
@@ -59,18 +66,38 @@ const Legend = () => (
 	</Box>
 );
 
-const Bar = ({ row, left, width, today, progress }) => {
-	const { task, end } = row;
+const Summary = ({ total, overdue, dueSoon }) => (
+	<Box sx={styles.summary}>
+		<Box sx={styles.summaryItem()}>
+			<Typography component="span" sx={styles.summaryCount}>{total}</Typography>
+			<Typography component="span" variant="body2" color="text.secondary">{total === 1 ? "task" : "tasks"}</Typography>
+		</Box>
+		<Box sx={styles.summaryItem(overdue > 0 ? "error.main" : undefined)}>
+			<Typography component="span" sx={styles.summaryCount}>{overdue}</Typography>
+			<Typography component="span" variant="body2" color={overdue > 0 ? "inherit" : "text.secondary"}>overdue</Typography>
+		</Box>
+		<Box sx={styles.summaryItem()}>
+			<Typography component="span" sx={styles.summaryCount}>{dueSoon}</Typography>
+			<Typography component="span" variant="body2" color="text.secondary">due in the next 7 days</Typography>
+		</Box>
+	</Box>
+);
+
+const Bar = ({ row, left, width, today, progress, overdue }) => {
+	const { task, start, end } = row;
 	const label = barLabel(task.state, end, today);
+	const details = `${start ? `Created ${format(start, "MMM d, yyyy")}` : "No creation date"} → ${end ? `Due ${format(end, "MMM d, yyyy")}` : "no due date"}`;
 
 	return (
 		<>
-			<Typography variant="caption" sx={styles.barLabel(left, width)}>
+			<Typography variant="caption" sx={styles.barLabel(left, width, overdue)}>
 				{label}
 			</Typography>
-			<Box sx={styles.bar(left, width, task.state)} role="img" aria-label={`${task.title}: ${label}`}>
-				{task.state === "IN_PROGRESS" && <Box sx={styles.barProgress(progress)} />}
-			</Box>
+			<Tooltip title={details} describeChild arrow placement="top">
+				<Box sx={styles.bar(left, width, task.state, overdue)} role="img" aria-label={`${task.title}: ${label}`}>
+					{task.state === "IN_PROGRESS" && <Box sx={styles.barProgress(progress, overdue)} />}
+				</Box>
+			</Tooltip>
 		</>
 	);
 };
@@ -98,12 +125,36 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 		const ticks = [{ date: min, left: 0 }, ...monthStarts.map((month) => ({ date: month, left: dateToAxisPercent(month) }))];
 		// The first label is the month the range starts in; drop it when the next month begins right after it
 		// so the two labels do not overlap.
-		const labelledTicks = ticks.filter((tick, index) => !(index === 0 && ticks[1] && ticks[1].left < 9));
+		const labelledTicks = ticks.filter((tick, index) => !(index === 0 && ticks[1] && ticks[1].left < 15));
 
-		return { rows, today, projectDue, dateToAxisPercent, ticks, labelledTicks };
+		const overdue = rows.filter(({ task, end }) => isOverdue(task.state, end, today)).length;
+		const dueSoon = rows.filter(({ task, end }) => {
+			if (task.state === "COMPLETE" || !end) return false;
+			const days = differenceInCalendarDays(end, today);
+			return days >= 0 && days <= 7;
+		}).length;
+
+		return { rows, today, projectDue, dateToAxisPercent, ticks, labelledTicks, overdue, dueSoon };
 	}, [tasks, projectDueDate]);
 
-	const { rows, today, projectDue, dateToAxisPercent, ticks, labelledTicks } = model;
+	const { rows, today, projectDue, dateToAxisPercent, ticks, labelledTicks, overdue, dueSoon } = model;
+	const scrollerRef = useRef(null);
+	const todayMarkerRef = useRef(null);
+	const hasRows = rows.length > 0;
+
+	// Centre the "today" line in the visible area (the chart is wider than most screens).
+	const scrollToToday = useCallback((behavior = "auto") => {
+		const scroller = scrollerRef.current;
+		const marker = todayMarkerRef.current;
+		if (!scroller || !marker) return;
+		const offset = marker.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
+		scroller.scrollTo({ left: Math.max(0, offset - scroller.clientWidth / 2), behavior });
+	}, []);
+
+	useEffect(() => {
+		if (hasRows) scrollToToday();
+	}, [hasRows, scrollToToday]);
+
 	const todayLeft = dateToAxisPercent(today);
 	const dueLeft = projectDue ? dateToAxisPercent(projectDue) : null;
 	const crossesYears = ticks.length > 0 && ticks[0].date.getFullYear() !== ticks[ticks.length - 1].date.getFullYear();
@@ -130,10 +181,16 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 
 	return (
 		<Box>
+			<Box sx={styles.toolbar}>
+				<Summary total={rows.length} overdue={overdue} dueSoon={dueSoon} />
+				<Button size="small" startIcon={<TodayOutlinedIcon />} onClick={() => scrollToToday("smooth")}>
+					Jump to today
+				</Button>
+			</Box>
 			<Legend />
 
 			<Paper variant="outlined" sx={styles.paper}>
-				<Box sx={styles.scroller}>
+				<Box sx={styles.scroller} ref={scrollerRef}>
 					<Box sx={styles.inner}>
 						{/* Header */}
 						<Box sx={styles.headerRow}>
@@ -148,7 +205,7 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 										{format(date, crossesYears && (date.getMonth() === 0 || date === ticks[0].date) ? "MMM yyyy" : "MMM")}
 									</Typography>
 								))}
-								<Typography variant="caption" sx={styles.markerToday(todayLeft)}>
+								<Typography variant="caption" ref={todayMarkerRef} sx={styles.markerToday(todayLeft)}>
 									Today
 								</Typography>
 								{dueLeft !== null && Math.abs(dueLeft - todayLeft) > 10 && (
@@ -168,6 +225,7 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 							const width = start && end ? Math.max(dateToAxisPercent(end) - dateToAxisPercent(start), 1.5) : 1.5;
 							const progress = start && end && end > start ? Math.min(100, Math.max(0, ((today - start) / (end - start)) * 100)) : 0;
 							const open = () => onOpenTask(task.id);
+							const overdueRow = isOverdue(task.state, end, today);
 
 							return (
 								<Box
@@ -184,21 +242,40 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 									}}
 									sx={styles.row(rowIndex === rows.length - 1)}
 								>
-									<Typography variant="body1" sx={styles.rowTitle} title={task.title}>
-										{task.title}
-									</Typography>
-									<Typography variant="body2" color="text.secondary" sx={styles.rowCell}>
-										{capitalise(task.priority)}
-									</Typography>
+									<Box className="timeline-sticky" sx={styles.taskCell}>
+										<Typography variant="body1" sx={styles.rowTitle} title={task.title}>
+											{task.title}
+										</Typography>
+										<Box sx={styles.rowMeta}>
+											<Box sx={styles.metaPriority}>
+												<Box sx={styles.priorityDot(task.priority)} />
+												<Typography variant="caption" color="text.secondary">
+													{capitalise(task.priority)}
+												</Typography>
+											</Box>
+											<TaskStatus state={task.state} sx={styles.rowStatus} />
+											{end && (
+												<Typography variant="caption" color={overdueRow ? "error" : "text.secondary"} sx={styles.metaDue(overdueRow)}>
+													Due {format(end, "MMM d")}
+												</Typography>
+											)}
+										</Box>
+									</Box>
+									<Box sx={styles.priority}>
+										<Box sx={styles.priorityDot(task.priority)} />
+										<Typography variant="body2" color="text.secondary">
+											{capitalise(task.priority)}
+										</Typography>
+									</Box>
 									<Box sx={styles.rowCell}>
 										<TaskStatus state={task.state} sx={styles.rowStatus} />
 									</Box>
-									<Typography variant="body2" color="text.secondary" sx={styles.rowCell}>
+									<Typography variant="body2" color={overdueRow ? "error" : "text.secondary"} sx={styles.rowDue(overdueRow)}>
 										{end ? format(end, "MMM d") : "–"}
 									</Typography>
 									<Box sx={styles.rowChart}>
 										{chartBackdrop}
-										{status && anchor && <Bar row={row} left={left} width={width} today={today} progress={progress} />}
+										{status && anchor && <Bar row={row} left={left} width={width} today={today} progress={progress} overdue={overdueRow} />}
 									</Box>
 								</Box>
 							);
