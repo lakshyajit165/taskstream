@@ -3,8 +3,7 @@ const BAR_HEIGHT = 18;
 const HEADER_HEIGHT = 60;
 // Desktop shows Priority / Status / Due as their own columns. Below `md` they fold into a meta line under the task
 // title, so the pinned task column stays narrow and the chart gets the room.
-const COLUMNS = { xs: "152px minmax(560px, 1fr)", md: "minmax(220px, 1.2fr) 112px 152px 96px minmax(480px, 7fr)" };
-const MIN_WIDTH = { xs: 712, md: 1060 };
+const COLUMNS = { xs: "minmax(120px, 1fr) minmax(0, 3fr)", md: "minmax(0, 1.2fr) minmax(72px, 0.6fr) minmax(100px, 0.8fr) minmax(72px, 0.5fr) minmax(0, 7fr)" };
 const desktopOnly = (display) => ({ xs: "none", md: display });
 
 const hatched = {
@@ -33,8 +32,7 @@ const barBase = { borderRadius: 1, boxSizing: "border-box", border: 2, overflow:
 
 const PRIORITY_COLOR = { HIGH: "error.main", MEDIUM: "warning.main", LOW: "success.main" };
 
-// Opaque so scrolling content never shows through the pinned first column; hover tint is layered on top as an image.
-const stickyCell = { position: "sticky", left: 0, bgcolor: "background.paper", borderRight: 1, borderColor: "divider" };
+const stickyCell = { bgcolor: "background.paper", borderRight: 1, borderColor: "divider" };
 const hoverTint = (theme) => `linear-gradient(${theme.palette.brand.rowHover}, ${theme.palette.brand.rowHover})`;
 
 const markerPill = { position: "absolute", top: 30, px: 1, py: 0.25, borderRadius: 1, fontWeight: 700, whiteSpace: "nowrap", lineHeight: 1.5 };
@@ -90,9 +88,9 @@ export const styles = {
 
 	// Frame
 	paper: { overflow: "hidden", borderRadius: 2 },
-	// Horizontal scroll only; the height follows the number of tasks. The task column stays pinned while scrolling sideways.
-	scroller: { overflowX: "auto" },
-	inner: { minWidth: MIN_WIDTH },
+	// Keep the full timeline visible within the available viewport width.
+	scroller: { width: "100%", overflowX: "hidden" },
+	inner: { width: "100%", minWidth: 0 },
 
 	// Header
 	headerRow: { display: "grid", gridTemplateColumns: COLUMNS, borderBottom: 1, borderColor: "divider", bgcolor: "background.default", color: "text.secondary" },

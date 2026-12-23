@@ -1,6 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef } from "react";
-import { Box, Button, Paper, Tooltip, Typography } from "@mui/material";
-import TodayOutlinedIcon from "@mui/icons-material/TodayOutlined";
+import React, { useMemo } from "react";
+import { Box, Paper, Tooltip, Typography } from "@mui/material";
 import { differenceInCalendarDays, eachMonthOfInterval, format, startOfDay, subMonths } from "date-fns";
 import TaskStatus from "./TaskStatus";
 import { TASK_STATUS } from "./taskStatusMeta";
@@ -138,23 +137,6 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 	}, [tasks, projectDueDate]);
 
 	const { rows, today, projectDue, dateToAxisPercent, ticks, labelledTicks, overdue, dueSoon } = model;
-	const scrollerRef = useRef(null);
-	const todayMarkerRef = useRef(null);
-	const hasRows = rows.length > 0;
-
-	// Centre the "today" line in the visible area (the chart is wider than most screens).
-	const scrollToToday = useCallback((behavior = "auto") => {
-		const scroller = scrollerRef.current;
-		const marker = todayMarkerRef.current;
-		if (!scroller || !marker) return;
-		const offset = marker.getBoundingClientRect().left - scroller.getBoundingClientRect().left + scroller.scrollLeft;
-		scroller.scrollTo({ left: Math.max(0, offset - scroller.clientWidth / 2), behavior });
-	}, []);
-
-	useEffect(() => {
-		if (hasRows) scrollToToday();
-	}, [hasRows, scrollToToday]);
-
 	const todayLeft = dateToAxisPercent(today);
 	const dueLeft = projectDue ? dateToAxisPercent(projectDue) : null;
 	const crossesYears = ticks.length > 0 && ticks[0].date.getFullYear() !== ticks[ticks.length - 1].date.getFullYear();
@@ -183,14 +165,11 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 		<Box>
 			<Box sx={styles.toolbar}>
 				<Summary total={rows.length} overdue={overdue} dueSoon={dueSoon} />
-				<Button size="small" startIcon={<TodayOutlinedIcon />} onClick={() => scrollToToday("smooth")}>
-					Jump to today
-				</Button>
 			</Box>
 			<Legend />
 
 			<Paper variant="outlined" sx={styles.paper}>
-				<Box sx={styles.scroller} ref={scrollerRef}>
+				<Box sx={styles.scroller}>
 					<Box sx={styles.inner}>
 						{/* Header */}
 						<Box sx={styles.headerRow}>
@@ -205,7 +184,7 @@ const TaskTimeline = ({ tasks, projectDueDate, onOpenTask }) => {
 										{format(date, crossesYears && (date.getMonth() === 0 || date === ticks[0].date) ? "MMM yyyy" : "MMM")}
 									</Typography>
 								))}
-								<Typography variant="caption" ref={todayMarkerRef} sx={styles.markerToday(todayLeft)}>
+								<Typography variant="caption" sx={styles.markerToday(todayLeft)}>
 									Today
 								</Typography>
 								{dueLeft !== null && Math.abs(dueLeft - todayLeft) > 10 && (
