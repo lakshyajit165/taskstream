@@ -4,6 +4,10 @@ import com.elkay.taskstream.auth.repository.UserRepository;
 import com.elkay.taskstream.config.AdminConfig;
 import com.elkay.taskstream.project.payload.ProjectRequest;
 import com.elkay.taskstream.project.repository.ProjectRepository;
+import com.elkay.taskstream.task.model.TaskPriority;
+import com.elkay.taskstream.task.model.TaskState;
+import com.elkay.taskstream.task.model.TaskType;
+import com.elkay.taskstream.task.payload.TaskRequest;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,6 +35,8 @@ import java.util.List;
 import java.util.Set;
 
 import static com.elkay.taskstream.utils.AuthTestUtils.getJwtToken;
+import static com.elkay.taskstream.utils.ProjectTestUtils.createProjectAndGetId;
+import static com.elkay.taskstream.utils.TaskTestUtils.createTaskRequest;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -132,6 +138,49 @@ public class ProjectControllerTest {
     void testPostgresContainerRunning() {
         assertThat(postgresqlContainer.isRunning()).isTrue();
     }
+
+    @Test
+    void getProjectAssignees_Success_ReturnsDistinctAssignees() throws Exception {
+        Long projectId = createProjectAndGetId(mockMvc, objectMapper, jwtTokenAdmin);
+        Long adminId = userRepository.findByEmail(ADMIN_EMAIL).orElseThrow().getId();
+        Long userId = userRepository.findByEmail(USER_EMAIL).orElseThrow().getId();
+
+        createTaskForAssignee(projectId, adminId);
+        createTaskForAssignee(projectId, adminId);
+        createTaskForAssignee(projectId, userId);
+
+        mockMvc.perform(get("/api/v1/projects/" + projectId + "/assignees")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .param("page", "1")
+                        .param("size", "10"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.message").value("Project assignees fetched successfully"))
+                .andExpect(jsonPath("$.data.projectAssignees.length()").value(2))
+                .andExpect(jsonPath("$.data.projectAssignees[*].id", org.hamcrest.Matchers.containsInAnyOrder(adminId.intValue(), userId.intValue())))
+                .andExpect(jsonPath("$.data.projectAssignees[*].name").isNotEmpty())
+                .andExpect(jsonPath("$.data.totalElements").value(2));
+    }
+
+    @Test
+    void getProjectAssignees_Failure_WhenProjectDoesNotExist() throws Exception {
+        mockMvc.perform(get("/api/v1/projects/" + Long.MAX_VALUE + "/assignees")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Project not found"))
+                .andExpect(jsonPath("$.error").value(Boolean.TRUE));
+    }
+
+    private void createTaskForAssignee(Long projectId, Long assigneeId) throws Exception {
+        TaskRequest request = createTaskRequest(projectId, assigneeId, "Assignee endpoint test task", "Test description",
+                TaskState.NEW, TaskPriority.MEDIUM, TaskType.FEATURE);
+
+        mockMvc.perform(post("/api/v1/tasks/create")
+                        .header("Authorization", "Bearer " + jwtTokenAdmin)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(request)))
+                .andExpect(status().isOk());
+    }
+
     // ===================== CREATE PROJECT =====================
 
     @Test
