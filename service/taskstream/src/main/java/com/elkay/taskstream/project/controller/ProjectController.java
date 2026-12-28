@@ -3,8 +3,10 @@ package com.elkay.taskstream.project.controller;
 import com.elkay.taskstream.exception.BadRequestException;
 import com.elkay.taskstream.payload.GenericResponse;
 import com.elkay.taskstream.project.model.Project;
+import com.elkay.taskstream.project.payload.PaginatedProjectAssigneeResponse;
 import com.elkay.taskstream.project.payload.PaginatedProjectResponse;
 import com.elkay.taskstream.project.payload.ProjectRequest;
+import com.elkay.taskstream.project.payload.ProjectAssignee;
 import com.elkay.taskstream.project.payload.ProjectResponse;
 import com.elkay.taskstream.project.service.ProjectService;
 import jakarta.validation.Valid;
@@ -130,6 +132,23 @@ public class ProjectController {
     ) {
         ProjectResponse project = projectService.getProjectById(id);
         return ResponseEntity.ok(new GenericResponse<>("Project fetched successfully", false, project));
+    }
+
+    @GetMapping("/{id}/assignees")
+    public ResponseEntity<GenericResponse<PaginatedProjectAssigneeResponse>> getProjectAssignees(
+            @PathVariable Long id,
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "100") int size
+    ) {
+        Page<ProjectAssignee> assigneePage = projectService.getProjectAssignees(id, page, size);
+
+        PaginatedProjectAssigneeResponse response = new PaginatedProjectAssigneeResponse();
+        response.setProjectAssignees(assigneePage.getContent());
+        response.setCurrentPage(assigneePage.getNumber() + 1);
+        response.setTotalPages(assigneePage.getTotalPages());
+        response.setTotalElements(assigneePage.getTotalElements());
+
+        return ResponseEntity.ok(new GenericResponse<>("Project assignees fetched successfully", false, response));
     }
 
     /**

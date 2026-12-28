@@ -9,6 +9,8 @@ import com.elkay.taskstream.exception.ResourceNotFoundException;
 import com.elkay.taskstream.exception.UnauthorizedException;
 import com.elkay.taskstream.project.model.Project;
 import com.elkay.taskstream.project.model.ProjectTag;
+import com.elkay.taskstream.project.payload.ProjectAssignee;
+import com.elkay.taskstream.project.payload.ProjectAssigneeProjection;
 import com.elkay.taskstream.project.payload.ProjectRequest;
 import com.elkay.taskstream.project.payload.ProjectResponse;
 import com.elkay.taskstream.project.repository.ProjectRepository;
@@ -157,6 +159,23 @@ public class ProjectService {
         // denotes if the project is editable by the current user
         additionalParams.put("isEditable", project.getAuthor().equals(authorId));
         return mapToResponse(project, additionalParams);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ProjectAssignee> getProjectAssignees(Long projectId, int page, int size) {
+        if (page < 1) {
+            throw new BadRequestException("Page number must be at least 1");
+        }
+        if (size < 1 || size > 100) {
+            throw new BadRequestException("Page size must be between 1 and 100");
+        }
+        if (!projectRepository.existsById(projectId)) {
+            throw new ResourceNotFoundException("Project not found");
+        }
+
+        Pageable pageable = PageRequest.of(page - 1, size);
+        Page<ProjectAssigneeProjection> assignees = taskRepository.findProjectAssignees(projectId, pageable);
+        return assignees.map(assignee -> new ProjectAssignee(assignee.getId(), assignee.getName()));
     }
 
     @Transactional

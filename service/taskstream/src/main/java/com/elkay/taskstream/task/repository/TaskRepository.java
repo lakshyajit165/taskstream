@@ -1,5 +1,6 @@
 package com.elkay.taskstream.task.repository;
 
+import com.elkay.taskstream.project.payload.ProjectAssigneeProjection;
 import com.elkay.taskstream.task.model.Task;
 import com.elkay.taskstream.task.model.TaskState;
 import com.elkay.taskstream.task.payload.TaskDetailsResponse;
@@ -15,6 +16,24 @@ import java.util.Optional;
 public interface TaskRepository extends JpaRepository<Task, Long> {
     // Fetch all tasks for a project with pagination
     Page<Task> findByProjectId(Long projectId, Pageable pageable);
+
+    @Query(value = """
+            SELECT DISTINCT u.id AS id, u.name AS name
+            FROM projects p
+            INNER JOIN tasks t ON p.id = t.project_id
+            INNER JOIN users u ON t.assigned_to = u.id
+            WHERE p.id = :projectId
+            ORDER BY u.name, u.id
+            """,
+            countQuery = """
+            SELECT COUNT(DISTINCT u.id)
+            FROM projects p
+            INNER JOIN tasks t ON p.id = t.project_id
+            INNER JOIN users u ON t.assigned_to = u.id
+            WHERE p.id = :projectId
+            """,
+            nativeQuery = true)
+    Page<ProjectAssigneeProjection> findProjectAssignees(@Param("projectId") Long projectId, Pageable pageable);
 
     // Fetch all tasks for a project with a specific state (new/in-progress/complete/backlog) with pagination
     Page<Task> findByProjectIdAndState(Long projectId, TaskState state, Pageable pageable);
